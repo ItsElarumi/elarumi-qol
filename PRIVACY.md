@@ -56,6 +56,25 @@ A package is **not** submitted automatically. Submission requires a person with 
 ### GitHub build provenance / Sigstore
 For eligible main-branch push builds, GitHub Actions can create a build-provenance attestation. This records verifiable build metadata such as repository, workflow, commit and artifact digest. It does not contain Minecraft player data. See [GitHub artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations).
 
+
+## Elarumi Messaging web companion (development preview)
+
+A separate Microsoft-authenticated messaging companion is being developed in the repository's `messaging/` directory. It is **not part of the current 0.6.2 add-on and is not live or accepting users**. This section describes the intended data flows if the service is deployed; the live policy must be reviewed again before public launch.
+
+If deployed as currently designed, the service would process:
+- A pseudonymous hash derived from the Microsoft OpenID Connect issuer and subject, to recognise the same signed-in account. The raw Microsoft subject and Microsoft password are not stored.
+- The Microsoft account display name returned in the sign-in ID token, plus a user-selected messaging handle.
+- An optional Minecraft gamertag entered by the user. It is self-reported and is **not** proof of Minecraft account ownership.
+- Direct-message contents and timestamps, stored in Cloudflare D1 so recipients can retrieve messages.
+- Block relationships and abuse reports, including the category and any details the reporter chooses to submit.
+- A random session token in a Secure, HttpOnly, SameSite cookie; only its hash is stored in D1. Cloudflare may process normal request/network metadata to operate and protect the service.
+
+The planned sign-in flow redirects users to Microsoft's own identity service. Elarumi does not ask for or receive Microsoft passwords. The Worker validates the ID-token signature and relevant claims before creating a session. The service requests basic OpenID Connect sign-in/profile claims; it does not request mailbox, contacts, files, or Xbox permissions.
+
+Users will be able to delete an individual conversation or delete their messaging account. Account deletion is designed to cascade to the account's stored messages, profile, blocks, reports, and sessions. A deployed service must also run a retention/expiry process for stale OAuth state and rate-limit records and publish a contact route for moderation and privacy requests. The preview must not be opened to the public until retention, moderation operations, backups, incident response, and deletion behaviour have been tested.
+
+The web companion and any future dedicated-server integration are separate from the current add-on. Dedicated-server messaging will remain disabled until a trusted and documented Minecraft identity binding is available. Microsoft web sign-in alone does not verify a Minecraft gamertag.
+
 ## Data retention and deletion
 
 Elarumi does not operate a user-data database for this add-on and therefore has no Elarumi-held gameplay profile to retrieve or delete. Local settings and last-death coordinates remain in the relevant Minecraft world save until changed or the world data is deleted. You can remove the behavior pack from a world and manage or delete that world using Minecraft's own controls. Take a world backup before making changes.

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b1c">
+<title>Elarumi Messaging</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="brand">ELARUMI <span>MESSAGING</span></div><div class="row"><a class="button secondary" href="https://github.com/ItsElarumi/elarumi-qol">Project</a><button id="logout" class="secondary hidden">Sign out</button></div></header>
+<main>
+<section id="welcome" class="panel">
+<p class="brand"><span>PRIVATE · ACCOUNT-BASED</span></p>
+<h1>Talk beyond the game.</h1>
+<p>A companion messaging service for the Elarumi QoL project.</p>
+<div class="notice"><strong>Identity clarity:</strong> Microsoft sign-in verifies control of a Microsoft account. It does not prove ownership of a Minecraft gamertag. Gamertags are labelled self-reported until a trusted server-side verification method exists.</div>
+<p>We never ask for your Microsoft password. Sign-in happens on Microsoft's own website.</p>
+<a class="button" href="/auth/login">Continue with Microsoft</a>
+</section>
+<section id="app" class="hidden">
+<div class="panel">
+<h2>Your account</h2><p id="identity" class="muted"></p>
+<div class="grid">
+<div><label for="handle">Messaging handle</label><input id="handle" minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" placeholder="your_handle"></div>
+<div><label for="gamertag">Minecraft gamertag (optional)</label><input id="gamertag" maxlength="32" placeholder="Self-reported only"></div>
+</div>
+<p class="muted">Your handle is how other people find you. Gamertag is not verified by Microsoft or Elarumi in this release.</p>
+<button id="saveProfile">Save profile</button> <button id="deleteAccount" class="danger">Delete account</button><span id="profileStatus" class="muted"></span>
+</div>
+<div class="grid">
+<div class="panel">
+<h2>Find a person</h2><label for="lookup">Messaging handle</label><input id="lookup" placeholder="player_123"><button id="findUser">Find user</button>
+<div id="person" class="muted" aria-live="polite"></div>
+</div>
+<div class="panel">
+<h2>Safety controls</h2><p>Block a user to stop direct messages in either direction. Report abusive behaviour for review.</p>
+<label for="safetyHandle">User handle</label><input id="safetyHandle" placeholder="handle">
+<div class="row"><button id="block" class="secondary">Block</button><button id="report" class="danger">Report</button></div>
+<div id="safetyStatus" class="muted" aria-live="polite"></div>
+</div>
+</div>
+<div class="panel">
+<h2>Direct messages</h2><p id="activeRecipient" class="muted">Find a user above to begin a conversation.</p>
+<div id="thread" aria-live="polite"></div>
+<label for="message">Message</label><textarea id="message" maxlength="1000" placeholder="Write a message…" disabled></textarea>
+<div class="row"><button id="send" disabled>Send message</button><button id="deleteConversation" class="secondary" disabled>Delete conversation</button><span id="messageStatus" class="muted">Messages are limited to 1,000 characters and 10 per minute.</span></div>
+</div>
+</section>
+</main>
+<footer>Independent community project. Not affiliated with, endorsed by, sponsored by, or certified by Mojang or Microsoft. Messages are stored by the Elarumi messaging service to provide delivery. Do not send passwords, payment details, or sensitive personal information. See the repository privacy policy before using this preview.</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>

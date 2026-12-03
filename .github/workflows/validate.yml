@@ -29,6 +29,10 @@ jobs:
           python-version: '3.x'
       - name: Check JavaScript syntax
         run: node --check behavior_pack/scripts/main.js
+      - name: Check messaging Worker JavaScript syntax
+        run: node --check messaging/worker/src/index.js
+      - name: Check messaging web client JavaScript syntax
+        run: python tools/check_messaging_web.py
       - name: Validate manifest and commands
         run: python tools/validate_pack.py
       - name: Build Minecraft import package
