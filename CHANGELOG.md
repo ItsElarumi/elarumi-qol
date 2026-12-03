@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- Fixed whitespace parsing for help and direct-section chat commands.
+- Added automated repository validation for JavaScript syntax, manifest structure, pack contents, and command parser safeguards.
+- No gameplay behavior or persistent settings format changes.
+
+# Changelog
+
 ## 0.4.0 — 2026-12-03
 
 - Added main-menu aliases: `!elarumi`, `!qol` and `!menu`.
