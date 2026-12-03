@@ -6,8 +6,8 @@ manifest = json.loads((ROOT / "behavior_pack/manifest.json").read_text())
 script = (ROOT / "behavior_pack/scripts/main.js").read_text()
 
 assert manifest["format_version"] == 2
-assert manifest["header"]["version"] == [0, 6, 0]
-assert manifest["modules"][0]["version"] == [0, 6, 0]
+assert manifest["header"]["version"] == [0, 6, 1]
+assert manifest["modules"][0]["version"] == [0, 6, 1]
 assert manifest["modules"][0]["entry"] == "scripts/main.js"
 assert (ROOT / "behavior_pack/scripts/main.js").is_file()
 assert {d["module_name"] for d in manifest["dependencies"]} == {
@@ -16,6 +16,6 @@ assert {d["module_name"] for d in manifest["dependencies"]} == {
 assert r"/\\s+" not in script, "Whitespace parser is over-escaped"
 assert script.count(r"/\\s+") == 0
 assert script.count(r"/\s+") == 2, "Expected both command parsing sites"
-for feature in ("Last Death Coordinates", "entityDie", "DEATH_KEY", "showPlayerMenu", "compassDirection", "showCompassInHud", 'case "compass"'):
-    assert feature in script, f"Missing v0.6.0 feature: {feature}"
-print("Elarumi QoL v0.6.0 manifest, parser and feature checks passed.")
+for feature in ("Last Death Coordinates", "entityDie", "DEATH_KEY", "showPlayerMenu", "compassDirection", "showCompassInHud", 'case "compass"', 'showPatchNotes', 'Patch Notes', 'case "updates"'):
+    assert feature in script, f"Missing v0.6.1 feature: {feature}"
+print("Elarumi QoL v0.6.1 manifest, parser and feature checks passed.")
