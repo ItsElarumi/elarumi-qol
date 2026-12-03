@@ -15,7 +15,7 @@ Only trust packages linked from the official GitHub Releases page:
 - Official releases: https://github.com/ItsElarumi/elarumi-qol/releases
 - Repository: https://github.com/ItsElarumi/elarumi-qol
 
-Do not install repackaged files or downloads from unofficial mirrors. Each CI build is scanned with ClamAV, receives a SHA-256 checksum, and is submitted for a GitHub build-provenance attestation. Verify the checksum and attestation before installation. A clean malware scan is not a guarantee that software is completely safe; SHA-256 verifies file integrity, while the attestation helps verify build origin.
+Do not install repackaged files or downloads from unofficial mirrors. Each CI build is scanned locally with ClamAV, receives a SHA-256 checksum, and is submitted for a GitHub build-provenance attestation. When the `VIRUSTOTAL_API_KEY` Actions secret is configured, CI first checks VirusTotal for an existing report using the package SHA-256; this lookup does not upload the package. If no report exists, the package is not submitted automatically. Submission is available only through a manually started workflow on `main`, with the `submit_to_virustotal` input explicitly enabled, and only after local ClamAV scans pass. VirusTotal submissions may be shared with its security partners, so review its terms and sample-sharing policy before enabling this option. Verify the checksum and attestation before installation. A clean malware scan is not a guarantee that software is completely safe; SHA-256 verifies file integrity, while the attestation helps verify build origin.
 
 ## What's new in 0.6.2
 
@@ -80,7 +80,7 @@ These are custom ! chat commands, not slash commands.
 
 ## Automated checks and in-game checklist
 
-GitHub Actions checks JavaScript syntax, manifest version consistency, required pack files, parser safeguards and v0.6.2 feature markers. It also scans source and package with ClamAV, creates a SHA-256 checksum and publishes a build-provenance attestation. Automated checks do not replace in-game testing.
+GitHub Actions checks JavaScript syntax, manifest version consistency, required pack files, parser safeguards and v0.6.2 feature markers. It creates a SHA-256 checksum, optionally performs a VirusTotal hash-only lookup, scans source and package locally with ClamAV, and publishes a build-provenance attestation. VirusTotal file submission is a separate manual opt-in on the `main` branch; it is never automatic. To enable hash lookups, add an API key as the repository Actions secret `VIRUSTOTAL_API_KEY`. To submit a public release package, manually run **Validate Bedrock Pack** on `main` and set **Submit this main-branch package to VirusTotal** to `true`. Automated checks do not replace in-game testing.
 
 - [ ] Pack imports and activates.
 - [ ] Main menu and six sections navigate correctly.
