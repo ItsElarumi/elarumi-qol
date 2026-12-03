@@ -1,6 +1,6 @@
 # Elarumi QoL — ES-001
 
-**Version:** 0.5.0  
+**Version:** 0.6.0  
 **Platform:** Minecraft Bedrock Edition  
 **Type:** Behavior pack with JavaScript Script API
 
@@ -8,7 +8,11 @@ Elarumi QoL is an independent, vanilla-inspired Bedrock utility add-on with a re
 
 It is not affiliated with, endorsed by, or sponsored by Mojang or Microsoft.
 
-## What's new in 0.5.0
+## What's new in 0.6.0
+
+- Added cardinal compass direction to the player dashboard.
+- Added an optional compass indicator to the coordinates HUD, controlled by a persistent setting.
+- Added compass direction utility and `!elarumi compass` / `!elarumi heading` commands.
 
 - Redesigned the main menu into Player, Utilities, World Information, Settings and About.
 - Added a dedicated Player section grouping dashboard, inventory, nearby players and death coordinates.
@@ -24,7 +28,7 @@ It is not affiliated with, endorsed by, or sponsored by Mojang or Microsoft.
 - Last Death Coordinates: most recent recorded death dimension and XYZ location.
 - World information: current dimension, online players, world time and day.
 - Per-world settings: coordinates HUD, welcome message, dimension label and inventory overview visibility.
-- Coordinates action bar updates once per second.
+- Coordinates action bar updates once per second and can include dimension and compass direction.
 
 ## Safety and compatibility
 
@@ -34,7 +38,7 @@ The pack declares @minecraft/server and @minecraft/server-ui version 2.0.0, with
 
 ## Install
 
-1. Import Elarumi-QoL-0.5.0.mcpack into Minecraft.
+1. Import Elarumi-QoL-0.6.0.mcpack into Minecraft.
 2. Create a new test world (Creative is recommended).
 3. Activate Elarumi QoL under Behavior Packs → My Packs.
 4. Enter the world and type !elarumi in chat.
@@ -53,12 +57,13 @@ These are custom ! chat commands, not slash commands.
 | !elarumi world | Open world information |
 | !elarumi nearby | Find nearby players |
 | !elarumi death | Show last death coordinates |
+| !elarumi compass | Show current compass heading |
 | !elarumi settings | Open settings |
 | !elarumi about | Open project information |
 
 ## Automated checks and in-game checklist
 
-GitHub Actions checks JavaScript syntax, manifest version consistency, required pack files, parser safeguards and v0.5.0 feature markers. Automated checks do not replace in-game testing.
+GitHub Actions checks JavaScript syntax, manifest version consistency, required pack files, parser safeguards and v0.6.0 feature markers. Automated checks do not replace in-game testing.
 
 - [ ] Pack imports and activates.
 - [ ] Main menu and five sections navigate correctly.
