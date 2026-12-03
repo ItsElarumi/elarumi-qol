@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Added cardinal compass direction to the player dashboard.
+- Added optional compass indicator in the coordinates HUD and persistent setting.
+- Added compass utility and `!elarumi compass` / `!elarumi heading` commands.
+
+
 ## 0.5.0
 
 - Redesigned the main menu into five section-based destinations.
