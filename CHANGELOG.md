@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2
+
+- Added official-download warning and verification guidance in-game and in the pack notice.
+- Added ClamAV malware scanning to CI for source files and the built package.
+- Added SHA-256 checksum generation and GitHub build-provenance attestation.
+
+
 ## 0.6.1
 
 - Added an in-game Patch Notes tab to the main menu.
