@@ -13,7 +13,8 @@ assert (ROOT / "behavior_pack/scripts/main.js").is_file()
 assert {d["module_name"] for d in manifest["dependencies"]} == {
     "@minecraft/server", "@minecraft/server-ui"
 }
-assert r"/\s+" not in script, "Whitespace parser is over-escaped"
+assert r"/\\s+" not in script, "Whitespace parser is over-escaped"
+assert script.count(r"/\\s+") == 0
 assert script.count(r"/\s+") == 2, "Expected both command parsing sites"
 for feature in ("Last Death Coordinates", "entityDie", "DEATH_KEY", "showPlayerMenu", "!elarumi"):
     assert feature in script, f"Missing v0.5.0 feature: {feature}"
