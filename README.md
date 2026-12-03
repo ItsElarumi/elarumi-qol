@@ -6,7 +6,7 @@
 
 Elarumi QoL is an independent, vanilla-inspired Bedrock utility add-on with a redesigned section-based menu, player dashboard, configurable coordinates HUD, read-only inventory overview, nearby-player finder, last-death coordinates and world information.
 
-It is not affiliated with, endorsed by, or sponsored by Mojang or Microsoft.
+**NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**\n\nElarumi QoL is an independent community-made project. It is not affiliated with, endorsed by, sponsored by, certified by, or approved by Mojang or Microsoft.
 
 ## Official downloads and verification
 
@@ -16,6 +16,17 @@ Only trust packages linked from the official GitHub Releases page:
 - Repository: https://github.com/ItsElarumi/elarumi-qol
 
 Do not install repackaged files or downloads from unofficial mirrors. Each CI build is scanned locally with ClamAV, receives a SHA-256 checksum, and is submitted for a GitHub build-provenance attestation. When the `VIRUSTOTAL_API_KEY` Actions secret is configured, CI first checks VirusTotal for an existing report using the package SHA-256; this lookup does not upload the package. If no report exists, the package is not submitted automatically. Submission is available only through a manually started workflow on `main`, with the `submit_to_virustotal` input explicitly enabled, and only after local ClamAV scans pass. VirusTotal submissions may be shared with its security partners, so review its terms and sample-sharing policy before enabling this option. Verify the checksum and attestation before installation. A clean malware scan is not a guarantee that software is completely safe; SHA-256 verifies file integrity, while the attestation helps verify build origin.
+
+## Privacy, terms and security
+
+- [Privacy Policy](PRIVACY.md) — what the add-on reads locally, what it does not collect, retention, and third-party data flows.
+- [Terms of Service](TERMS.md) — permitted use, downloads, disclaimers and limitations.
+- [Security Policy](SECURITY.md) — how to report vulnerabilities privately.
+- [Licence notice](LICENSE-NOTICE.txt).
+
+**Data collection summary:** Elarumi QoL has no Elarumi account system, analytics, advertising, telemetry, remote database, or Elarumi-operated server. Player names, coordinates, direction, nearby-player information and inventory summaries are read locally for in-game features. Last-death coordinates and preferences are saved in Minecraft world/player dynamic properties. The add-on does not send this gameplay data to Elarumi.
+
+**Third parties:** Minecraft/Microsoft process platform data under their own policies. GitHub hosts the repository and runs CI. ClamAV scans files on the GitHub-hosted runner. If configured, VirusTotal receives a SHA-256 hash for a report lookup. Full .mcpack submission to VirusTotal is a separate manual opt-in only; submitted samples may be shared with VirusTotal security partners. See [PRIVACY.md](PRIVACY.md) for the complete breakdown.
 
 ## What's new in 0.6.2
 
