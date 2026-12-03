@@ -1,6 +1,6 @@
 # Elarumi QoL — ES-001
 
-**Version:** 0.4.1  
+**Version:** 0.4.2  
 **Platform:** Minecraft Bedrock Edition  
 **Type:** Behavior pack with JavaScript Script API
 
@@ -8,9 +8,11 @@ Elarumi QoL is an independent, vanilla-inspired utility add-on for Minecraft Bed
 
 It is not affiliated with, endorsed by, or sponsored by Mojang or Microsoft.
 
-## Features in 0.4.1
+## Features in 0.4.2
 
 - Fixes whitespace parsing for help and direct-section chat commands.
+- Applies the inventory overview setting consistently across menus and direct utilities.
+- Returns to the main menu after saving settings.
 
 - Chat commands `!elarumi`, `!qol` and `!menu` open the main menu.
 - Direct section commands: `!elarumi player`, `inventory`, `utilities`, `world`, `nearby`, `settings` and `about`.
@@ -34,7 +36,7 @@ The add-on declares `@minecraft/server` and `@minecraft/server-ui` dependencies 
 
 ## Install
 
-1. Open `Elarumi-QoL-0.4.1.mcpack` and let Minecraft import it.
+1. Open `Elarumi-QoL-0.4.2.mcpack` and let Minecraft import it.
 2. Create a new test world (Creative is recommended).
 3. Open **Behavior Packs → My Packs** and activate **Elarumi QoL**.
 4. Enter the world and type `!elarumi`, `!qol` or `!menu` in chat.
