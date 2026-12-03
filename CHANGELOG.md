@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-03
+
+- Added main-menu aliases: `!elarumi`, `!qol` and `!menu`.
+- Added direct section commands for player, inventory, utilities, world, nearby players, settings and about.
+- Added `!elarumi help` command.
+- Updated About page, welcome guidance and documentation.
+- Existing unrelated chat messages remain unaffected.
+
+
 ## 0.3.0 — 2026-12-03
 
 - Added Nearby Player Finder to the main menu and Player Utilities.
