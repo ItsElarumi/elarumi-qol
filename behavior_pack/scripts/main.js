@@ -3,14 +3,14 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 /*
  * Elarumi QoL — ES-001
- * Version 0.4.1
+ * Version 0.4.2
  * Vanilla-inspired, read-only utility tools for Minecraft Bedrock.
  *
  * This add-on does not modify player inventories, teleport players,
  * alter time/weather, or change world settings.
  */
 
-const VERSION = "0.4.1";
+const VERSION = "0.4.2";
 const COMMAND = "!elarumi";
 const COMMAND_ALIASES = new Set(["!elarumi", "!qol", "!menu"]);
 const SETTINGS_KEY = "elarumi_qol_settings_v1";
@@ -165,7 +165,8 @@ async function showUtilities(player) {
     if (result.selection === 0) {
       tell(player, `XYZ: ${positionText(player)} | Dimension: ${dimensionName(player)}`);
     } else if (result.selection === 1) {
-      await showInventory(player);
+      if (getSettings().showInventorySummary) await showInventory(player);
+      else tell(player, "Inventory overview is disabled in settings.");
     } else if (result.selection === 2) {
       await showNearbyPlayers(player);
     } else {
@@ -261,6 +262,7 @@ async function showSettings(player) {
       showInventorySummary: Boolean(showInventorySummary)
     });
     tell(player, "Settings saved for this world.");
+    await showMainMenu(player);
   } catch {
     tell(player, "Could not open settings. Close other forms and try again.");
   }
