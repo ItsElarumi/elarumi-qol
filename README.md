@@ -1,6 +1,6 @@
 # Elarumi QoL — ES-001
 
-**Version:** 0.6.0  
+**Version:** 0.6.1  
 **Platform:** Minecraft Bedrock Edition  
 **Type:** Behavior pack with JavaScript Script API
 
@@ -8,7 +8,10 @@ Elarumi QoL is an independent, vanilla-inspired Bedrock utility add-on with a re
 
 It is not affiliated with, endorsed by, or sponsored by Mojang or Microsoft.
 
-## What's new in 0.6.0
+## What's new in 0.6.1
+
+- Added an in-game Patch Notes tab to the main menu.
+- Added `!elarumi updates`, `!elarumi patchnotes` and `!elarumi changelog` shortcuts.
 
 - Added cardinal compass direction to the player dashboard.
 - Added an optional compass indicator to the coordinates HUD, controlled by a persistent setting.
@@ -38,7 +41,7 @@ The pack declares @minecraft/server and @minecraft/server-ui version 2.0.0, with
 
 ## Install
 
-1. Import Elarumi-QoL-0.6.0.mcpack into Minecraft.
+1. Import Elarumi-QoL-0.6.1.mcpack into Minecraft.
 2. Create a new test world (Creative is recommended).
 3. Activate Elarumi QoL under Behavior Packs → My Packs.
 4. Enter the world and type !elarumi in chat.
@@ -58,15 +61,17 @@ These are custom ! chat commands, not slash commands.
 | !elarumi nearby | Find nearby players |
 | !elarumi death | Show last death coordinates |
 | !elarumi compass | Show current compass heading |
+| !elarumi updates | Open in-game patch notes |
 | !elarumi settings | Open settings |
 | !elarumi about | Open project information |
 
 ## Automated checks and in-game checklist
 
-GitHub Actions checks JavaScript syntax, manifest version consistency, required pack files, parser safeguards and v0.6.0 feature markers. Automated checks do not replace in-game testing.
+GitHub Actions checks JavaScript syntax, manifest version consistency, required pack files, parser safeguards and v0.6.1 feature markers. Automated checks do not replace in-game testing.
 
 - [ ] Pack imports and activates.
-- [ ] Main menu and five sections navigate correctly.
+- [ ] Main menu and six sections navigate correctly.
+- [ ] Patch Notes page and update shortcuts open correctly.
 - [ ] Player dashboard values are accurate.
 - [ ] Inventory overview respects its setting.
 - [ ] Nearby players are filtered by dimension and 64-block radius.
