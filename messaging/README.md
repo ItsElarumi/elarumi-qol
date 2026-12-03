@@ -21,10 +21,10 @@ Microsoft identity is authenticated using the Microsoft identity platform author
 1. Register an app in Microsoft Entra with support for personal Microsoft accounts and a Web redirect URI: https://YOUR-MESSAGING-DOMAIN.example/auth/callback.
 2. Configure the app to allow personal Microsoft accounts (the Worker uses the consumers authority).
 3. Create a Cloudflare D1 database named elarumi-messaging.
-4. Apply the schema using Wrangler D1 execute with the schema.sql file.
-5. Set Worker secrets: MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET, and SESSION_SIGNING_SECRET (at least 32 random bytes).
+4. From messaging/worker, apply the schema with: npx wrangler d1 execute elarumi-messaging --remote --file=schema.sql.
+5. Set Worker secrets: MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.
 6. Set the D1 database ID and public origin in wrangler.toml.
-7. Deploy with Wrangler, then publish web/index.html on the same origin or configure a strict same-origin reverse proxy.
+7. Deploy the Worker and route /auth/* and /api/* on the messaging domain to it. Publish web/index.html at the root of that same domain (for example with Cloudflare Pages).
 
 Do not commit secrets, real database IDs, OAuth tokens, or production session keys. The template is not production-ready until configured, tested, and reviewed. Use HTTPS only.
 
@@ -43,5 +43,5 @@ Do not commit secrets, real database IDs, OAuth tokens, or production session ke
 
 - This is a web companion, not in-game chat.
 - Gamertags are self-reported until a trusted Microsoft/Xbox identity binding is available.
-- Account recovery, message deletion, moderation operations, retention jobs, abuse escalation, and full security testing are not yet implemented.
+- Account deletion and conversation deletion are implemented in the preview. Account recovery, a staffed moderation process, retention/expiry automation, abuse escalation, and full security testing are not yet implemented.
 - Dedicated-server delivery is deliberately disabled until the identity contract in dedicated-server/README.md can be met.
