@@ -3,6 +3,12 @@ name: Validate Bedrock Pack
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
 
 jobs:
   validate:
@@ -15,6 +21,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - name: Install ClamAV
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam
+      - name: Update malware signatures
+        run: |
+          sudo systemctl stop clamav-freshclam.service || true
+          sudo freshclam
+      - name: Scan source pack for malware
+        run: clamscan --infected --recursive behavior_pack
       - name: Check JavaScript syntax
         run: node --check behavior_pack/scripts/main.js
       - name: Validate manifest and commands
@@ -23,10 +39,22 @@ jobs:
         run: |
           mkdir -p dist
           cd behavior_pack
-          zip -r ../dist/Elarumi-QoL-0.6.1.mcpack manifest.json scripts
-      - name: Upload Minecraft import package
+          zip -r ../dist/Elarumi-QoL-0.6.2.mcpack manifest.json scripts OFFICIAL-SOURCES.txt
+      - name: Scan finished Minecraft package
+        run: clamscan --infected dist/Elarumi-QoL-0.6.2.mcpack
+      - name: Generate SHA-256 checksum
+        run: |
+          cd dist
+          sha256sum Elarumi-QoL-0.6.2.mcpack > Elarumi-QoL-0.6.2.mcpack.sha256
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/Elarumi-QoL-0.6.2.mcpack
+      - name: Upload Minecraft package and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: Elarumi-QoL-0.6.1
-          path: dist/Elarumi-QoL-0.6.1.mcpack
+          name: Elarumi-QoL-0.6.2
+          path: |
+            dist/Elarumi-QoL-0.6.2.mcpack
+            dist/Elarumi-QoL-0.6.2.mcpack.sha256
           if-no-files-found: error
