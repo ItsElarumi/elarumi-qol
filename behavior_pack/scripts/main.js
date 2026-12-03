@@ -3,15 +3,16 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 /*
  * Elarumi QoL — ES-001
- * Version 0.3.0
+ * Version 0.4.0
  * Vanilla-inspired, read-only utility tools for Minecraft Bedrock.
  *
  * This add-on does not modify player inventories, teleport players,
  * alter time/weather, or change world settings.
  */
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const COMMAND = "!elarumi";
+const COMMAND_ALIASES = new Set(["!elarumi", "!qol", "!menu"]);
 const SETTINGS_KEY = "elarumi_qol_settings_v1";
 const PREFIX = "§8[§aElarumi QoL§8]§r ";
 
@@ -271,7 +272,10 @@ async function showAbout(player) {
     .body(
       `Elarumi Studio · Project ES-001\nVersion ${VERSION}\n\n` +
       "A lightweight, vanilla-inspired Bedrock utility add-on.\n\n" +
-      `Open chat and type ${COMMAND} to open the menu.\n\n` +
+      "Menu commands (enter these in chat):\n" +
+      "!elarumi, !qol, !menu — open the main menu\n" +
+      "!elarumi help — show command help\n" +
+      "!elarumi player | inventory | utilities | world | nearby | settings | about\n\n" +
       "Independent community project. Not affiliated with or endorsed by Mojang or Microsoft."
     )
     .button("Back to main menu");
@@ -345,10 +349,71 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   }, 40);
 });
 
-// Intercept only the exact utility command; all other chat remains untouched.
+function showCommandHelp(player) {
+  tell(player,
+    "Commands: !elarumi, !qol or !menu opens the menu. " +
+    "Use !elarumi player, inventory, utilities, world, nearby, settings or about " +
+    "to open a section directly. Use !elarumi help for this message."
+  );
+}
+
+function runMenuCommand(player, input) {
+  const parts = input.trim().toLowerCase().split(/\\s+/);
+  const root = parts[0];
+  const subcommand = parts[1] || "menu";
+
+  if (!COMMAND_ALIASES.has(root)) return false;
+
+  switch (subcommand) {
+    case "menu":
+    case "open":
+      showMainMenu(player);
+      break;
+    case "help":
+      showCommandHelp(player);
+      break;
+    case "player":
+    case "info":
+      showPlayerInfo(player);
+      break;
+    case "inventory":
+    case "inv":
+      if (getSettings().showInventorySummary) showInventory(player);
+      else tell(player, "Inventory overview is disabled in settings.");
+      break;
+    case "utilities":
+    case "tools":
+      showUtilities(player);
+      break;
+    case "world":
+      showWorldInfo(player);
+      break;
+    case "nearby":
+    case "players":
+      showNearbyPlayers(player);
+      break;
+    case "settings":
+    case "config":
+      showSettings(player);
+      break;
+    case "about":
+      showAbout(player);
+      break;
+    default:
+      tell(player, `Unknown option: ${subcommand}. Type !elarumi help for available commands.`);
+      break;
+  }
+  return true;
+}
+
+// Custom commands are chat commands prefixed with ! (not slash commands).
+// Only recognized Elarumi commands are cancelled; normal chat remains untouched.
 world.beforeEvents.chatSend.subscribe((event) => {
-  if (event.message.trim().toLowerCase() !== COMMAND) return;
+  const message = event.message.trim();
+  const root = message.split(/\\s+/, 1)[0].toLowerCase();
+  if (!COMMAND_ALIASES.has(root)) return;
+
   event.cancel = true;
   const player = event.sender;
-  system.run(() => showMainMenu(player));
+  system.run(() => runMenuCommand(player, message));
 });
