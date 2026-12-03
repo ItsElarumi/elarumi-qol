@@ -1,7 +1,7 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 const COMMAND = "!elarumi";
 const COMMAND_ALIASES = new Set(["!elarumi", "!qol", "!menu"]);
 const SETTINGS_KEY = "elarumi_qol_settings_v1";
@@ -133,6 +133,36 @@ async function showSettings(player) {
     await showMainMenu(player);
   } catch { tell(player, "Could not open settings. Close other forms and try again."); }
 }
+
+async function showPatchNotes(player, back = showMainMenu) {
+  const notes = [
+    "§aElarumi QoL · Patch Notes",
+    "§7Current release: §f" + VERSION,
+    "",
+    "§e0.6.1 · Patch Notes Menu",
+    "§f• Added this in-game Patch Notes page.",
+    "• Open it from the main menu or use !elarumi updates.",
+    "",
+    "§e0.6.0 · Compass Utilities",
+    "§f• Cardinal direction on the Player Dashboard.",
+    "• Optional compass indicator in the HUD.",
+    "• Compass and heading chat commands.",
+    "",
+    "§e0.5.0 · Menu Redesign",
+    "§f• Player, Utilities, World, Settings and About sections.",
+    "• Last Death Coordinates.",
+    "",
+    "§eEarlier releases",
+    "§f0.4.x: command shortcuts, parser fixes and settings improvements.",
+    "0.3.0: nearby player finder.",
+    "0.2.0: inventory, player and world utilities.",
+    "0.1.0: initial coordinates HUD and utility menu.",
+    "",
+    "§7Thanks for using Elarumi QoL."
+  ].join("\n");
+  await showPage(player, "Patch Notes", notes, back);
+}
+
 async function showAbout(player) {
   await showPage(player, "About Elarumi QoL",
     "Elarumi Studio · Project ES-001\nVersion " + VERSION +
@@ -188,7 +218,8 @@ async function showMainMenu(player) {
       .button("Utilities\n§7Quick player tools")
       .button("World Information\n§7Dimension · time · online players")
       .button("Settings\n§7Personalise your experience")
-      .button("About\n§7Version and project details").show(player);
+      .button("About\n§7Version and project details")
+      .button("Patch Notes\n§7Release history and updates").show(player);
     if (r.canceled) return;
     switch (r.selection) {
       case 0: await showPlayerMenu(player); break;
@@ -196,6 +227,7 @@ async function showMainMenu(player) {
       case 2: await showWorldInfo(player); break;
       case 3: await showSettings(player); break;
       case 4: await showAbout(player); break;
+      case 5: await showPatchNotes(player); break;
     }
   } catch { tell(player, "The menu could not open. Close other forms and try again."); }
 }
@@ -231,7 +263,7 @@ world.afterEvents.playerSpawn.subscribe(event => {
 });
 
 function showCommandHelp(player) {
-  tell(player, "Commands: !elarumi, !qol or !menu opens the menu. Sections: player, inventory, utilities, world, nearby, death, compass, settings, about. Use !elarumi help for this message.");
+  tell(player, "Commands: !elarumi, !qol or !menu opens the menu. Sections: player, inventory, utilities, world, nearby, death, compass, updates, settings, about. Use !elarumi help for this message.");
 }
 function runMenuCommand(player, input) {
   const parts = input.trim().toLowerCase().split(/\s+/);
@@ -250,6 +282,7 @@ function runMenuCommand(player, input) {
     case "nearby": case "players": showNearbyPlayers(player, showPlayerMenu); break;
     case "death": case "lastdeath": showDeathCoordinates(player, showMainMenu); break;
     case "compass": case "heading": tell(player, "Facing: " + compassDirection(player) + " (" + Math.round(player.getRotation().y) + "°)"); break;
+    case "updates": case "patchnotes": case "changelog": showPatchNotes(player); break;
     case "settings": case "config": showSettings(player); break;
     case "about": showAbout(player); break;
     default: tell(player, "Unknown option: " + sub + ". Type !elarumi help for available commands.");
