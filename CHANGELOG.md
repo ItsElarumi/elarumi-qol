@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.2.0 — 2026-12-03
+## 0.3.0 — 2026-12-03
+
+- Added Nearby Player Finder to the main menu and Player Utilities.
+- Lists other players within 64 blocks in the same dimension.
+- Sorts nearby players by approximate straight-line distance.
+- Shows each nearby player's current coordinates.
+- Keeps the feature read-only and session-local; no player tracking or external data transmission.
+- Updated documentation and test checklist.
+- Retained pack UUIDs for upgrade continuity.
+
+## 0.2.0
 
 - Added inventory overview (read-only).
 - Added player information dashboard with rotation.
