@@ -1,420 +1,255 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
-/*
- * Elarumi QoL — ES-001
- * Version 0.4.2
- * Vanilla-inspired, read-only utility tools for Minecraft Bedrock.
- *
- * This add-on does not modify player inventories, teleport players,
- * alter time/weather, or change world settings.
- */
-
-const VERSION = "0.4.2";
+const VERSION = "0.5.0";
 const COMMAND = "!elarumi";
 const COMMAND_ALIASES = new Set(["!elarumi", "!qol", "!menu"]);
 const SETTINGS_KEY = "elarumi_qol_settings_v1";
+const DEATH_KEY = "elarumi_qol_last_death_v1";
 const PREFIX = "§8[§aElarumi QoL§8]§r ";
-
-const DEFAULTS = Object.freeze({
-  coordinatesHud: true,
-  joinMessage: true,
-  showDimensionInHud: true,
-  showInventorySummary: true
-});
+const DEFAULTS = Object.freeze({ coordinatesHud: true, joinMessage: true, showDimensionInHud: true, showInventorySummary: true });
 
 function getSettings() {
   try {
     const raw = world.getDynamicProperty(SETTINGS_KEY);
     if (typeof raw !== "string") return { ...DEFAULTS };
-    const parsed = JSON.parse(raw);
+    const p = JSON.parse(raw);
     return {
-      coordinatesHud: parsed.coordinatesHud !== false,
-      joinMessage: parsed.joinMessage !== false,
-      showDimensionInHud: parsed.showDimensionInHud !== false,
-      showInventorySummary: parsed.showInventorySummary !== false
+      coordinatesHud: p.coordinatesHud !== false,
+      joinMessage: p.joinMessage !== false,
+      showDimensionInHud: p.showDimensionInHud !== false,
+      showInventorySummary: p.showInventorySummary !== false
     };
-  } catch {
-    return { ...DEFAULTS };
-  }
+  } catch { return { ...DEFAULTS }; }
 }
-
-function saveSettings(settings) {
+function saveSettings(s) {
   const clean = {};
-  for (const key of Object.keys(DEFAULTS)) clean[key] = Boolean(settings[key]);
+  for (const key of Object.keys(DEFAULTS)) clean[key] = Boolean(s[key]);
   world.setDynamicProperty(SETTINGS_KEY, JSON.stringify(clean));
 }
-
 function tell(player, message) {
-  try {
-    player.sendMessage(`${PREFIX}${message}`);
-  } catch {
-    // Player may have disconnected.
-  }
+  try { player.sendMessage(PREFIX + message); } catch { /* disconnected */ }
 }
-
-function dimensionName(player) {
-  return String(player.dimension.id).replace("minecraft:", "");
-}
-
+function dimensionName(player) { return String(player.dimension.id).replace("minecraft:", ""); }
 function positionText(player) {
   const p = player.location;
-  return `${Math.floor(p.x)}, ${Math.floor(p.y)}, ${Math.floor(p.z)}`;
+  return Math.floor(p.x) + ", " + Math.floor(p.y) + ", " + Math.floor(p.z);
 }
-
+function distanceBetween(a, b) {
+  const x = a.x - b.x, y = a.y - b.y, z = a.z - b.z;
+  return Math.sqrt(x * x + y * y + z * z);
+}
 function getInventorySummary(player) {
   try {
-    const inventory = player.getComponent("minecraft:inventory");
-    const container = inventory?.container;
-    if (!container) return { slotsUsed: 0, totalSlots: 0, stacks: 0, itemTypes: 0, counts: [] };
-
+    const container = player.getComponent("minecraft:inventory")?.container;
+    if (!container) return { slotsUsed: 0, totalSlots: 0, itemTypes: 0, counts: [] };
     let slotsUsed = 0;
-    let stacks = 0;
     const totals = new Map();
-
-    for (let slot = 0; slot < container.size; slot++) {
-      const item = container.getItem(slot);
+    for (let i = 0; i < container.size; i++) {
+      const item = container.getItem(i);
       if (!item) continue;
       slotsUsed++;
-      stacks++;
-      const key = item.typeId;
-      totals.set(key, (totals.get(key) || 0) + item.amount);
+      totals.set(item.typeId, (totals.get(item.typeId) || 0) + item.amount);
     }
-
-    const counts = [...totals.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8);
-
-    return {
-      slotsUsed,
-      totalSlots: container.size,
-      stacks,
-      itemTypes: totals.size,
-      counts
-    };
-  } catch {
-    return { slotsUsed: 0, totalSlots: 0, stacks: 0, itemTypes: 0, counts: [], unavailable: true };
-  }
+    return { slotsUsed, totalSlots: container.size, itemTypes: totals.size,
+      counts: [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8) };
+  } catch { return { unavailable: true, slotsUsed: 0, totalSlots: 0, itemTypes: 0, counts: [] }; }
 }
-
 function inventorySummaryText(player) {
-  const summary = getInventorySummary(player);
-  if (summary.unavailable) return "Your inventory could not be inspected right now.";
-  const lines = [
-    `Occupied slots: ${summary.slotsUsed}/${summary.totalSlots}`,
-    `Different item types: ${summary.itemTypes}`,
-    "",
-    "Largest item totals:"
-  ];
-  if (summary.counts.length === 0) lines.push("Your inventory is empty.");
-  for (const [typeId, amount] of summary.counts) {
-    lines.push(`${typeId.replace("minecraft:", "").replaceAll("_", " ")}: ${amount}`);
-  }
+  const s = getInventorySummary(player);
+  if (s.unavailable) return "Your inventory could not be inspected right now.";
+  const lines = ["Occupied slots: " + s.slotsUsed + "/" + s.totalSlots,
+    "Different item types: " + s.itemTypes, "", "Largest item totals:"];
+  if (!s.counts.length) lines.push("Your inventory is empty.");
+  for (const [id, amount] of s.counts) lines.push(id.replace("minecraft:", "").replaceAll("_", " ") + ": " + amount);
   lines.push("", "Read-only overview: no items have been moved or changed.");
   return lines.join("\n");
 }
-
+async function showPage(player, title, body, back) {
+  try {
+    const r = await new ActionFormData().title(title).body(body).button("Back").show(player);
+    if (!r.canceled) await back(player);
+  } catch { tell(player, "Could not open that page. Close other forms and try again."); }
+}
 async function showPlayerInfo(player) {
-  const body = [
-    `Player: ${player.name}`,
-    `Dimension: ${dimensionName(player)}`,
-    `Coordinates: ${positionText(player)}`,
-    `Online players: ${world.getPlayers().length}`,
-    `Rotation: ${Math.round(player.getRotation().x)}° pitch, ${Math.round(player.getRotation().y)}° yaw`
-  ].join("\n");
-
-  const form = new ActionFormData()
-    .title("Player Information")
-    .body(body)
-    .button("Back to main menu");
-
-  try {
-    const result = await form.show(player);
-    if (!result.canceled) await showMainMenu(player);
-  } catch {
-    tell(player, "Could not open player information. Close other forms and try again.");
-  }
+  await showPage(player, "Player Dashboard", [
+    "Player: " + player.name, "Dimension: " + dimensionName(player),
+    "Coordinates: " + positionText(player), "Online players: " + world.getPlayers().length,
+    "Rotation: " + Math.round(player.getRotation().x) + "° pitch, " + Math.round(player.getRotation().y) + "° yaw"
+  ].join("\n"), showPlayerMenu);
 }
-
-async function showInventory(player) {
-  const form = new ActionFormData()
-    .title("Inventory Overview")
-    .body(inventorySummaryText(player))
-    .button("Back to main menu");
-
-  try {
-    const result = await form.show(player);
-    if (!result.canceled) await showMainMenu(player);
-  } catch {
-    tell(player, "Could not inspect inventory right now.");
-  }
+async function showInventory(player, back) {
+  await showPage(player, "Inventory Overview", inventorySummaryText(player), back);
 }
-
-async function showUtilities(player) {
-  const form = new ActionFormData()
-    .title("Player Utilities")
-    .body("Lightweight information tools. These options do not modify your player.")
-    .button("Show coordinates in chat")
-    .button("Show inventory overview")
-    .button("Find nearby players (64 blocks)")
-    .button("Back to main menu");
-
-  try {
-    const result = await form.show(player);
-    if (result.canceled) return;
-    if (result.selection === 0) {
-      tell(player, `XYZ: ${positionText(player)} | Dimension: ${dimensionName(player)}`);
-    } else if (result.selection === 1) {
-      if (getSettings().showInventorySummary) await showInventory(player);
-      else tell(player, "Inventory overview is disabled in settings.");
-    } else if (result.selection === 2) {
-      await showNearbyPlayers(player);
-    } else {
-      await showMainMenu(player);
-    }
-  } catch {
-    tell(player, "Could not open player utilities.");
-  }
-}
-
-function distanceBetween(a, b) {
-  const dx = a.x - b.x;
-  const dy = a.y - b.y;
-  const dz = a.z - b.z;
-  return Math.sqrt(dx * dx + dy * dy + dz * dz);
-}
-
-async function showNearbyPlayers(player) {
-  const here = player.location;
-  const currentDimension = player.dimension.id;
-  const nearby = world.getPlayers()
-    .filter((other) => other.id !== player.id && other.dimension.id === currentDimension)
-    .map((other) => ({
-      name: other.name,
-      distance: distanceBetween(here, other.location),
-      position: positionText(other)
-    }))
-    .filter((other) => other.distance <= 64)
-    .sort((a, b) => a.distance - b.distance);
-
+async function showNearbyPlayers(player, back) {
+  const here = player.location, dim = player.dimension.id;
+  const nearby = world.getPlayers().filter(p => p.id !== player.id && p.dimension.id === dim)
+    .map(p => ({ name: p.name, distance: distanceBetween(here, p.location), position: positionText(p) }))
+    .filter(p => p.distance <= 64).sort((a, b) => a.distance - b.distance);
   const body = nearby.length
-    ? nearby.map((other) =>
-        `${other.name} — ${Math.round(other.distance)} blocks away\nXYZ: ${other.position}`
-      ).join("\n\n")
+    ? nearby.map(p => p.name + " — " + Math.round(p.distance) + " blocks away\nXYZ: " + p.position).join("\n\n")
     : "No other players were found within 64 blocks in your current dimension.";
-
-  const form = new ActionFormData()
-    .title("Nearby Players")
-    .body(
-      `Showing players within 64 blocks in ${dimensionName(player)}.\n` +
-      "Distances are approximate straight-line distances.\n\n" + body
-    )
-    .button("Back to main menu");
-
-  try {
-    const result = await form.show(player);
-    if (!result.canceled) await showMainMenu(player);
-  } catch {
-    tell(player, "Could not open the nearby player list.");
-  }
+  await showPage(player, "Nearby Players", "Within 64 blocks · " + dimensionName(player) +
+    "\nDistances are approximate straight-line distances.\n\n" + body, back);
 }
-
+async function showDeathCoordinates(player, back) {
+  let death;
+  try {
+    const raw = player.getDynamicProperty(DEATH_KEY);
+    if (typeof raw === "string") death = JSON.parse(raw);
+  } catch { death = undefined; }
+  const body = death
+    ? "Last recorded death location\n\nDimension: " + death.dimension + "\nCoordinates: " +
+      death.x + ", " + death.y + ", " + death.z + "\n\nMost recent death recorded by Elarumi QoL."
+    : "No death location has been recorded yet.\n\nWhen you next die, Elarumi QoL will save the location on your player so you can view it after respawning.";
+  await showPage(player, "Last Death Coordinates", body, back);
+}
 async function showWorldInfo(player) {
-  const body = [
-    `Current dimension: ${dimensionName(player)}`,
-    `Players online: ${world.getPlayers().length}`,
-    `World time: ${world.getTimeOfDay()} ticks`,
-    `World day: ${world.getDay()}`,
-    "",
-    "This page is informational. Elarumi QoL does not change world time, weather, difficulty, game mode or world rules."
-  ].join("\n");
-
-  const form = new ActionFormData()
-    .title("World Information")
-    .body(body)
-    .button("Back to main menu");
-
-  try {
-    const result = await form.show(player);
-    if (!result.canceled) await showMainMenu(player);
-  } catch {
-    tell(player, "Could not open world information.");
-  }
+  await showPage(player, "World Information", [
+    "Current dimension: " + dimensionName(player), "Players online: " + world.getPlayers().length,
+    "World time: " + world.getTimeOfDay() + " ticks", "World day: " + world.getDay(), "",
+    "Informational only. Elarumi QoL does not change time, weather, difficulty, game mode or world rules."
+  ].join("\n"), showMainMenu);
 }
-
 async function showSettings(player) {
-  const current = getSettings();
-  const form = new ModalFormData()
-    .title("Elarumi QoL Settings")
-    .toggle("Coordinates HUD", { defaultValue: current.coordinatesHud })
-    .toggle("Welcome message", { defaultValue: current.joinMessage })
-    .toggle("Show dimension in HUD", { defaultValue: current.showDimensionInHud })
-    .toggle("Show inventory summary option", { defaultValue: current.showInventorySummary });
-
+  const c = getSettings();
   try {
-    const result = await form.show(player);
-    if (result.canceled || !result.formValues) return;
-    const [coordinatesHud, joinMessage, showDimensionInHud, showInventorySummary] = result.formValues;
-    saveSettings({
-      coordinatesHud: Boolean(coordinatesHud),
-      joinMessage: Boolean(joinMessage),
-      showDimensionInHud: Boolean(showDimensionInHud),
-      showInventorySummary: Boolean(showInventorySummary)
-    });
+    const r = await new ModalFormData().title("Elarumi QoL Settings")
+      .toggle("Coordinates HUD", { defaultValue: c.coordinatesHud })
+      .toggle("Welcome message", { defaultValue: c.joinMessage })
+      .toggle("Show dimension in HUD", { defaultValue: c.showDimensionInHud })
+      .toggle("Show inventory summary option", { defaultValue: c.showInventorySummary }).show(player);
+    if (r.canceled || !r.formValues) return;
+    const [coordinatesHud, joinMessage, showDimensionInHud, showInventorySummary] = r.formValues;
+    saveSettings({ coordinatesHud, joinMessage, showDimensionInHud, showInventorySummary });
     tell(player, "Settings saved for this world.");
     await showMainMenu(player);
-  } catch {
-    tell(player, "Could not open settings. Close other forms and try again.");
-  }
+  } catch { tell(player, "Could not open settings. Close other forms and try again."); }
 }
-
 async function showAbout(player) {
-  const form = new ActionFormData()
-    .title("About Elarumi QoL")
-    .body(
-      `Elarumi Studio · Project ES-001\nVersion ${VERSION}\n\n` +
-      "A lightweight, vanilla-inspired Bedrock utility add-on.\n\n" +
-      "Menu commands (enter these in chat):\n" +
-      "!elarumi, !qol, !menu — open the main menu\n" +
-      "!elarumi help — show command help\n" +
-      "!elarumi player | inventory | utilities | world | nearby | settings | about\n\n" +
-      "Independent community project. Not affiliated with or endorsed by Mojang or Microsoft."
-    )
-    .button("Back to main menu");
-
-  try {
-    const result = await form.show(player);
-    if (!result.canceled) await showMainMenu(player);
-  } catch {
-    tell(player, "Could not open the about page.");
-  }
+  await showPage(player, "About Elarumi QoL",
+    "Elarumi Studio · Project ES-001\nVersion " + VERSION +
+    "\n\nA lightweight, vanilla-inspired Bedrock utility add-on.\n\nCommands: !elarumi, !qol, !menu\nSections: player, inventory, utilities, world, nearby, death, settings, about\n\nIndependent community project. Not affiliated with or endorsed by Mojang or Microsoft.",
+    showMainMenu);
 }
-
-async function showMainMenu(player) {
-  const settings = getSettings();
-  const form = new ActionFormData()
-    .title("Elarumi QoL")
-    .body("Vanilla-inspired tools for your world.\n\nChoose a section:")
-    .button("Player Information")
-    .button("Inventory Overview")
-    .button("Player Utilities")
-    .button("World Information")
-    .button("Nearby Players")
-    .button("Settings")
-    .button("About Elarumi QoL");
-
+async function showPlayerMenu(player) {
   try {
-    const result = await form.show(player);
-    if (result.canceled) return;
-
-    switch (result.selection) {
+    const r = await new ActionFormData().title("Player")
+      .body("Your player information and read-only status tools.")
+      .button("Player Dashboard").button("Inventory Overview")
+      .button("Nearby Players").button("Last Death Coordinates")
+      .button("Back to main menu").show(player);
+    if (r.canceled) return;
+    switch (r.selection) {
       case 0: await showPlayerInfo(player); break;
       case 1:
-        if (settings.showInventorySummary) await showInventory(player);
+        if (getSettings().showInventorySummary) await showInventory(player, showPlayerMenu);
         else tell(player, "Inventory overview is disabled in settings.");
         break;
-      case 2: await showUtilities(player); break;
-      case 3: await showWorldInfo(player); break;
-      case 4: await showNearbyPlayers(player); break;
-      case 5: await showSettings(player); break;
-      case 6: await showAbout(player); break;
-      default: break;
+      case 2: await showNearbyPlayers(player, showPlayerMenu); break;
+      case 3: await showDeathCoordinates(player, showPlayerMenu); break;
+      default: await showMainMenu(player);
     }
-  } catch {
-    tell(player, "The menu could not open. Close other forms and try again.");
-  }
+  } catch { tell(player, "Could not open the Player section."); }
+}
+async function showUtilities(player) {
+  try {
+    const r = await new ActionFormData().title("Utilities")
+      .body("Quick access to lightweight player tools.")
+      .button("Send current coordinates to chat").button("Last Death Coordinates")
+      .button("Nearby Players").button("Inventory Overview")
+      .button("Back to main menu").show(player);
+    if (r.canceled) return;
+    switch (r.selection) {
+      case 0: tell(player, "XYZ: " + positionText(player) + " | Dimension: " + dimensionName(player)); break;
+      case 1: await showDeathCoordinates(player, showUtilities); break;
+      case 2: await showNearbyPlayers(player, showUtilities); break;
+      case 3:
+        if (getSettings().showInventorySummary) await showInventory(player, showUtilities);
+        else tell(player, "Inventory overview is disabled in settings.");
+        break;
+      default: await showMainMenu(player);
+    }
+  } catch { tell(player, "Could not open Utilities."); }
+}
+async function showMainMenu(player) {
+  try {
+    const r = await new ActionFormData().title("§aElarumi QoL")
+      .body("§7ELARUMI STUDIO · ES-001\n§fVanilla-inspired tools for your world.\n\nChoose a section:")
+      .button("Player\n§7Info · inventory · nearby · death")
+      .button("Utilities\n§7Quick player tools")
+      .button("World Information\n§7Dimension · time · online players")
+      .button("Settings\n§7Personalise your experience")
+      .button("About\n§7Version and project details").show(player);
+    if (r.canceled) return;
+    switch (r.selection) {
+      case 0: await showPlayerMenu(player); break;
+      case 1: await showUtilities(player); break;
+      case 2: await showWorldInfo(player); break;
+      case 3: await showSettings(player); break;
+      case 4: await showAbout(player); break;
+    }
+  } catch { tell(player, "The menu could not open. Close other forms and try again."); }
 }
 
-// One low-frequency update per second. Only enabled players receive the HUD.
 system.runInterval(() => {
-  const settings = getSettings();
-  if (!settings.coordinatesHud) return;
-
+  const s = getSettings();
+  if (!s.coordinatesHud) return;
   for (const player of world.getPlayers()) {
     try {
-      const parts = [`§aXYZ §f${positionText(player)}`];
-      if (settings.showDimensionInHud) parts.push(`§8| §a${dimensionName(player)}`);
+      const parts = ["§aXYZ §f" + positionText(player)];
+      if (s.showDimensionInHud) parts.push("§8| §a" + dimensionName(player));
       player.onScreenDisplay.setActionBar(parts.join(" "));
-    } catch {
-      // Ignore players who are transitioning or disconnecting.
-    }
+    } catch { /* player transitioning */ }
   }
 }, 20);
 
-world.afterEvents.playerSpawn.subscribe((event) => {
-  if (!event.initialSpawn) return;
-  const settings = getSettings();
-  if (!settings.joinMessage) return;
+world.afterEvents.entityDie.subscribe(event => {
+  const dead = event.deadEntity;
+  if (dead.typeId !== "minecraft:player") return;
+  try {
+    const p = dead.location;
+    dead.setDynamicProperty(DEATH_KEY, JSON.stringify({
+      dimension: dead.dimension.id.replace("minecraft:", ""),
+      x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z)
+    }));
+  } catch { /* do not interfere with gameplay */ }
+});
 
-  system.runTimeout(() => {
-    tell(event.player, `Welcome! Type §e${COMMAND}§r to open your utility menu.`);
-  }, 40);
+world.afterEvents.playerSpawn.subscribe(event => {
+  if (!event.initialSpawn || !getSettings().joinMessage) return;
+  system.runTimeout(() => tell(event.player, "Welcome! Type §e" + COMMAND + "§r to open your utility menu."), 40);
 });
 
 function showCommandHelp(player) {
-  tell(player,
-    "Commands: !elarumi, !qol or !menu opens the menu. " +
-    "Use !elarumi player, inventory, utilities, world, nearby, settings or about " +
-    "to open a section directly. Use !elarumi help for this message."
-  );
+  tell(player, "Commands: !elarumi, !qol or !menu opens the menu. Sections: player, inventory, utilities, world, nearby, death, settings, about. Use !elarumi help for this message.");
 }
-
 function runMenuCommand(player, input) {
   const parts = input.trim().toLowerCase().split(/\s+/);
-  const root = parts[0];
-  const subcommand = parts[1] || "menu";
-
+  const root = parts[0], sub = parts[1] || "menu";
   if (!COMMAND_ALIASES.has(root)) return false;
-
-  switch (subcommand) {
-    case "menu":
-    case "open":
-      showMainMenu(player);
-      break;
-    case "help":
-      showCommandHelp(player);
-      break;
-    case "player":
-    case "info":
-      showPlayerInfo(player);
-      break;
-    case "inventory":
-    case "inv":
-      if (getSettings().showInventorySummary) showInventory(player);
+  switch (sub) {
+    case "menu": case "open": showMainMenu(player); break;
+    case "help": showCommandHelp(player); break;
+    case "player": case "info": showPlayerMenu(player); break;
+    case "inventory": case "inv":
+      if (getSettings().showInventorySummary) showInventory(player, showPlayerMenu);
       else tell(player, "Inventory overview is disabled in settings.");
       break;
-    case "utilities":
-    case "tools":
-      showUtilities(player);
-      break;
-    case "world":
-      showWorldInfo(player);
-      break;
-    case "nearby":
-    case "players":
-      showNearbyPlayers(player);
-      break;
-    case "settings":
-    case "config":
-      showSettings(player);
-      break;
-    case "about":
-      showAbout(player);
-      break;
-    default:
-      tell(player, `Unknown option: ${subcommand}. Type !elarumi help for available commands.`);
-      break;
+    case "utilities": case "tools": showUtilities(player); break;
+    case "world": showWorldInfo(player); break;
+    case "nearby": case "players": showNearbyPlayers(player, showPlayerMenu); break;
+    case "death": case "lastdeath": showDeathCoordinates(player, showMainMenu); break;
+    case "settings": case "config": showSettings(player); break;
+    case "about": showAbout(player); break;
+    default: tell(player, "Unknown option: " + sub + ". Type !elarumi help for available commands.");
   }
   return true;
 }
-
-// Custom commands are chat commands prefixed with ! (not slash commands).
-// Only recognized Elarumi commands are cancelled; normal chat remains untouched.
-world.beforeEvents.chatSend.subscribe((event) => {
+world.beforeEvents.chatSend.subscribe(event => {
   const message = event.message.trim();
   const root = message.split(/\s+/, 1)[0].toLowerCase();
   if (!COMMAND_ALIASES.has(root)) return;
-
   event.cancel = true;
   const player = event.sender;
   system.run(() => runMenuCommand(player, message));
