@@ -135,7 +135,7 @@ async function finishLogin(request, env, url) {
   const now = Math.floor(Date.now() / 1000);
   const id = crypto.randomUUID();
   const display = String(claims.name || "Microsoft account").slice(0, 80);
-  const handle = "player-" + id.replace(/-/g, "").slice(0, 10);
+  const handle = "player_" + id.replace(/-/g, "").slice(0, 10);
   await env.DB.prepare(
     "INSERT OR IGNORE INTO users(id,microsoft_subject_hash,display_name,handle,created_at,updated_at) VALUES(?,?,?,?,?,?)"
   ).bind(id, subjectHash, display, handle, now, now).run();
@@ -201,6 +201,7 @@ async function api(request, env, url) {
       .bind(user.id, recipient.id, recipient.id, user.id).first();
     if (blocked) return json({ error: "Messaging is unavailable." }, 403);
     const now = Math.floor(Date.now() / 1000), bucket = Math.floor(now / 60);
+    await env.DB.prepare("DELETE FROM rate_limits WHERE bucket<?").bind(bucket - 10).run();
     await env.DB.prepare("INSERT INTO rate_limits(user_id,bucket,count) VALUES(?,?,1) ON CONFLICT(user_id,bucket) DO UPDATE SET count=count+1")
       .bind(user.id, bucket).run();
     const rate = await env.DB.prepare("SELECT count FROM rate_limits WHERE user_id=? AND bucket=?").bind(user.id, bucket).first();
