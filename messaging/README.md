@@ -24,7 +24,7 @@ Microsoft identity is authenticated using the Microsoft identity platform author
 4. From messaging/worker, apply the schema with: npx wrangler d1 execute elarumi-messaging --remote --file=schema.sql.
 5. Set Worker secrets: MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.
 6. Set the D1 database ID and public origin in wrangler.toml.
-7. Deploy the Worker and route /auth/* and /api/* on the messaging domain to it. Publish web/index.html at the root of that same domain (for example with Cloudflare Pages).
+7. Set APP_ORIGIN to the exact HTTPS workers.dev URL you intend to use, register its /auth/callback URL in Microsoft Entra, then run npx wrangler deploy from messaging/worker. The Worker serves web/index.html and handles /auth/* and /api/* on the same origin through its Assets binding.
 
 Do not commit secrets, real database IDs, OAuth tokens, or production session keys. The template is not production-ready until configured, tested, and reviewed. Use HTTPS only.
 
