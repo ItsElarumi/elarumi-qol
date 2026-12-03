@@ -261,6 +261,18 @@ export default {
       }
       if (url.pathname.startsWith("/api/")) return await api(request, env, url);
       if (url.pathname === "/health") return json({ ok: true, service: "elarumi-messaging", stage: "web-companion-preview" });
+      if (env.ASSETS) {
+        const asset = await env.ASSETS.fetch(request);
+        const headers = new Headers(asset.headers);
+        headers.set("content-security-policy", "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://login.microsoftonline.com; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:");
+        headers.set("referrer-policy", "no-referrer");
+        headers.set("x-content-type-options", "nosniff");
+        headers.set("x-frame-options", "DENY");
+        headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+        headers.set("cross-origin-opener-policy", "same-origin");
+        headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+        return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
+      }
       return new Response("Not found", { status: 404 });
     } catch (error) {
       if (error.message === "origin") return json({ error: "Origin not allowed." }, 403);
