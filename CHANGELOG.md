@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2
+
+- Applied the inventory overview setting consistently in the Player Utilities submenu.
+- Return to the main menu after saving settings.
+- Retained the v0.4.1 command parser fix and automated validation.
+- No world-changing features or persistent settings format changes.
+
+# Changelog
+
 ## 0.4.1
 
 - Fixed whitespace parsing for help and direct-section chat commands.
