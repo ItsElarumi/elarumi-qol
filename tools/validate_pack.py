@@ -4,8 +4,8 @@ ROOT = Path(__file__).resolve().parents[1]
 manifest = json.loads((ROOT / "behavior_pack/manifest.json").read_text())
 script = (ROOT / "behavior_pack/scripts/main.js").read_text()
 assert manifest["format_version"] == 2
-assert manifest["header"]["version"] == [0, 4, 1]
-assert manifest["modules"][0]["version"] == [0, 4, 1]
+assert manifest["header"]["version"] == [0, 4, 2]
+assert manifest["modules"][0]["version"] == [0, 4, 2]
 assert manifest["modules"][0]["entry"] == "scripts/main.js"
 assert (ROOT / "behavior_pack/scripts/main.js").is_file()
 assert {d["module_name"] for d in manifest["dependencies"]} == {"@minecraft/server", "@minecraft/server-ui"}
