@@ -3,14 +3,14 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 /*
  * Elarumi QoL — ES-001
- * Version 0.4.0
+ * Version 0.4.1
  * Vanilla-inspired, read-only utility tools for Minecraft Bedrock.
  *
  * This add-on does not modify player inventories, teleport players,
  * alter time/weather, or change world settings.
  */
 
-const VERSION = "0.4.0";
+const VERSION = "0.4.1";
 const COMMAND = "!elarumi";
 const COMMAND_ALIASES = new Set(["!elarumi", "!qol", "!menu"]);
 const SETTINGS_KEY = "elarumi_qol_settings_v1";
@@ -358,7 +358,7 @@ function showCommandHelp(player) {
 }
 
 function runMenuCommand(player, input) {
-  const parts = input.trim().toLowerCase().split(/\\s+/);
+  const parts = input.trim().toLowerCase().split(/\s+/);
   const root = parts[0];
   const subcommand = parts[1] || "menu";
 
@@ -410,7 +410,7 @@ function runMenuCommand(player, input) {
 // Only recognized Elarumi commands are cancelled; normal chat remains untouched.
 world.beforeEvents.chatSend.subscribe((event) => {
   const message = event.message.trim();
-  const root = message.split(/\\s+/, 1)[0].toLowerCase();
+  const root = message.split(/\s+/, 1)[0].toLowerCase();
   if (!COMMAND_ALIASES.has(root)) return;
 
   event.cancel = true;
