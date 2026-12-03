@@ -1,4 +1,4 @@
-# Elarumi QoL — ES-001
+# Elarumi QoL - ES-001
 
 **Version:** 0.6.2  
 **Platform:** Minecraft Bedrock Edition  
