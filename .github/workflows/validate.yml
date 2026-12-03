@@ -47,6 +47,7 @@ jobs:
           cd dist
           sha256sum Elarumi-QoL-0.6.2.mcpack > Elarumi-QoL-0.6.2.mcpack.sha256
       - name: Attest build provenance
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: dist/Elarumi-QoL-0.6.2.mcpack
