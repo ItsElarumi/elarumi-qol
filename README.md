@@ -19,6 +19,7 @@ Do not install repackaged files or downloads from unofficial mirrors. Each CI bu
 
 ## Privacy, terms and security
 
+- [Trust & Release Status](TRUST.md) — current build, SHA-256, scan results, provenance and official download guidance.
 - [Privacy Policy](PRIVACY.md) — what the add-on reads locally, what it does not collect, retention, and third-party data flows.
 - [Terms of Service](TERMS.md) — permitted use, downloads, disclaimers and limitations.
 - [Security Policy](SECURITY.md) — how to report vulnerabilities privately.
