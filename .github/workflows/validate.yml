@@ -19,3 +19,14 @@ jobs:
         run: node --check behavior_pack/scripts/main.js
       - name: Validate manifest and commands
         run: python tools/validate_pack.py
+      - name: Build Minecraft import package
+        run: |
+          mkdir -p dist
+          cd behavior_pack
+          zip -r ../dist/Elarumi-QoL-0.5.0.mcpack manifest.json scripts
+      - name: Upload Minecraft import package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Elarumi-QoL-0.5.0
+          path: dist/Elarumi-QoL-0.5.0.mcpack
+          if-no-files-found: error
