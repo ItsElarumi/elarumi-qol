@@ -16,6 +16,6 @@ assert {d["module_name"] for d in manifest["dependencies"]} == {
 assert r"/\\s+" not in script, "Whitespace parser is over-escaped"
 assert script.count(r"/\\s+") == 0
 assert script.count(r"/\s+") == 2, "Expected both command parsing sites"
-for feature in ("Last Death Coordinates", "entityDie", "DEATH_KEY", "showPlayerMenu", "compassDirection", "showCompassInHud", "!elarumi compass"):
+for feature in ("Last Death Coordinates", "entityDie", "DEATH_KEY", "showPlayerMenu", "compassDirection", "showCompassInHud", 'case "compass"'):
     assert feature in script, f"Missing v0.6.0 feature: {feature}"
 print("Elarumi QoL v0.6.0 manifest, parser and feature checks passed.")
