@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b1c">
+<title>Elarumi Messaging</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0812;--panel:#171123;--line:#342744;--purple:#a78bfa;--text:#f5f0ff;--muted:#b9adc9;--danger:#fda4af}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#24143b 0,#0b0812 55%);color:var(--text);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+header{padding:28px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1100px;margin:auto}
+.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--purple)}main{max-width:1100px;margin:32px auto;padding:0 20px}
+.panel{background:#171123eF;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 16px 60px #0005}
+h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;margin:.3em 0}h2{margin:0 0 12px;font-size:1.2rem}
+p,.muted{color:var(--muted)}.notice{border-left:3px solid var(--purple);padding:10px 14px;background:#a78bfa12;color:#e8ddff}
+button,a.button{border:0;border-radius:10px;background:var(--purple);color:#170e25;font-weight:750;padding:11px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary,a.secondary{background:#30243e;color:var(--text);border:1px solid var(--line)}button.danger{background:#4a1c2a;color:#ffe4e8}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e0a16;color:var(--text);font:inherit;margin:6px 0 12px}
+textarea{min-height:100px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}
+#thread{min-height:160px;max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0d0914}
+.message{padding:10px 12px;margin:8px 0;border-radius:12px;background:#261b35;overflow-wrap:anywhere}.message.mine{background:#38265a;margin-left:12%}.message small{display:block;color:var(--muted);font-size:.75rem}
+footer{max-width:1100px;margin:30px auto;padding:0 20px 40px;color:var(--muted);font-size:.85rem}
+@media(max-width:720px){.grid{grid-template-columns:1fr}header{padding:20px}main{margin:18px auto}}
+</style>
+</head>
+<body>
+<header><div class="brand">ELARUMI <span>MESSAGING</span></div><div class="row"><a class="button secondary" href="https://github.com/ItsElarumi/elarumi-qol">Project</a><button id="logout" class="secondary hidden">Sign out</button></div></header>
+<main>
+<section id="welcome" class="panel">
+<p class="brand"><span>PRIVATE · ACCOUNT-BASED</span></p>
+<h1>Talk beyond the game.</h1>
+<p>A companion messaging service for the Elarumi QoL project.</p>
+<div class="notice"><strong>Identity clarity:</strong> Microsoft sign-in verifies control of a Microsoft account. It does not prove ownership of a Minecraft gamertag. Gamertags are labelled self-reported until a trusted server-side verification method exists.</div>
+<p>We never ask for your Microsoft password. Sign-in happens on Microsoft's own website.</p>
+<a class="button" href="/auth/login">Continue with Microsoft</a>
+</section>
+<section id="app" class="hidden">
+<div class="panel">
+<h2>Your account</h2><p id="identity" class="muted"></p>
+<div class="grid">
+<div><label for="handle">Messaging handle</label><input id="handle" minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" placeholder="your_handle"></div>
+<div><label for="gamertag">Minecraft gamertag (optional)</label><input id="gamertag" maxlength="32" placeholder="Self-reported only"></div>
+</div>
+<p class="muted">Your handle is how other people find you. Gamertag is not verified by Microsoft or Elarumi in this release.</p>
+<button id="saveProfile">Save profile</button><span id="profileStatus" class="muted"></span>
+</div>
+<div class="grid">
+<div class="panel">
+<h2>Find a person</h2><label for="lookup">Messaging handle</label><input id="lookup" placeholder="player_123"><button id="findUser">Find user</button>
+<div id="person" class="muted" aria-live="polite"></div>
+</div>
+<div class="panel">
+<h2>Safety controls</h2><p>Block a user to stop direct messages in either direction. Report abusive behaviour for review.</p>
+<label for="safetyHandle">User handle</label><input id="safetyHandle" placeholder="handle">
+<div class="row"><button id="block" class="secondary">Block</button><button id="report" class="danger">Report</button></div>
+<div id="safetyStatus" class="muted" aria-live="polite"></div>
+</div>
+</div>
+<div class="panel">
+<h2>Direct messages</h2><p id="activeRecipient" class="muted">Find a user above to begin a conversation.</p>
+<div id="thread" aria-live="polite"></div>
+<label for="message">Message</label><textarea id="message" maxlength="1000" placeholder="Write a message…" disabled></textarea>
+<div class="row"><button id="send" disabled>Send message</button><span id="messageStatus" class="muted">Messages are limited to 1,000 characters and 10 per minute.</span></div>
+</div>
+</section>
+</main>
+<footer>Independent community project. Not affiliated with, endorsed by, sponsored by, or certified by Mojang or Microsoft. Messages are stored by the Elarumi messaging service to provide delivery. Do not send passwords, payment details, or sensitive personal information. See the repository privacy policy before using this preview.</footer>
+<script>
+const $ = id => document.getElementById(id);
+let currentUser = null, recipient = null;
+async function api(path, options={}) {
+  const response = await fetch(path, { credentials:"same-origin", headers:{"content-type":"application/json",...(options.headers||{})}, ...options });
+  const data = response.status === 204 ? {} : await response.json().catch(()=>({error:"Unexpected server response."}));
+  if (!response.ok) throw new Error(data.error || "Request failed.");
+  return data;
+}
+function showMessage(text, node="messageStatus"){ $(node).textContent=text; }
+function renderMessages(items) {
+  const thread=$("thread"); thread.replaceChildren();
+  for (const item of items) {
+    const box=document.createElement("div"); box.className="message"+(item.sender_handle===currentUser.handle?" mine":"");
+    const body=document.createElement("div"); body.textContent=item.body;
+    const meta=document.createElement("small"); meta.textContent=item.sender_handle+" · "+new Date(item.created_at*1000).toLocaleString();
+    box.append(body,meta); thread.append(box);
+  }
+  thread.scrollTop=thread.scrollHeight;
+}
+async function loadThread() {
+  if(!recipient)return;
+  try { const data=await api("/api/messages?with="+encodeURIComponent(recipient.handle)); renderMessages(data.messages||[]); }
+  catch(e){ $("thread").textContent=e.message; }
+}
+async function boot() {
+  try {
+    const data=await api("/api/me"); currentUser=data.user;
+    $("welcome").classList.add("hidden"); $("app").classList.remove("hidden"); $("logout").classList.remove("hidden");
+    $("identity").textContent="Signed in with Microsoft · "+currentUser.display_name;
+    $("handle").value=currentUser.handle; $("gamertag").value=currentUser.minecraft_gamertag||"";
+  } catch { /* signed out */ }
+}
+$("saveProfile").onclick=async()=>{
+  try { await api("/api/profile",{method:"PUT",body:JSON.stringify({handle:$("handle").value,minecraftGamertag:$("gamertag").value})}); showMessage("Profile saved. Gamertag remains unverified.","profileStatus"); await boot(); }
+  catch(e){showMessage(e.message,"profileStatus");}
+};
+$("findUser").onclick=async()=>{
+  try{
+    const data=await api("/api/users?handle="+encodeURIComponent($("lookup").value.trim()));
+    recipient=data.user; $("activeRecipient").textContent="Conversation with @"+recipient.handle;
+    const tag=recipient.minecraft_gamertag ? " · Minecraft: "+recipient.minecraft_gamertag+" (self-reported)" : " · No gamertag supplied";
+    $("person").textContent=recipient.display_name+" · @"+recipient.handle+tag;
+    $("message").disabled=false;$("send").disabled=false;await loadThread();
+  }catch(e){$("person").textContent=e.message;recipient=null;$("message").disabled=true;$("send").disabled=true;}
+};
+$("send").onclick=async()=>{
+  if(!recipient)return;const body=$("message").value.trim();if(!body)return;
+  try{await api("/api/messages",{method:"POST",body:JSON.stringify({to:recipient.handle,body})});$("message").value="";showMessage("Message sent.");await loadThread();}
+  catch(e){showMessage(e.message);}
+};
+$("block").onclick=async()=>{
+  try{await api("/api/blocks",{method:"POST",body:JSON.stringify({handle:$("safetyHandle").value})});showMessage("User blocked.","safetyStatus");if(recipient&&recipient.handle===$("safetyHandle").value){recipient=null;$("message").disabled=true;$("send").disabled=true;$("thread").textContent="Conversation blocked."}}
+  catch(e){showMessage(e.message,"safetyStatus");}
+};
+$("report").onclick=async()=>{
+  const details=prompt("Optional details for the moderation report (do not include sensitive personal data):")||"";
+  try{await api("/api/reports",{method:"POST",body:JSON.stringify({handle:$("safetyHandle").value,category:"harassment-or-abuse",details})});showMessage("Report submitted.","safetyStatus");}
+  catch(e){showMessage(e.message,"safetyStatus");}
+};
+$("logout").onclick=async()=>{await fetch("/auth/logout",{method:"POST",credentials:"same-origin"});location.reload();};
+boot();
+</script>
+</body>
+</html>
