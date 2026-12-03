@@ -1,7 +1,7 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
-const VERSION = "0.6.1";
+const VERSION = "0.6.2";
 const COMMAND = "!elarumi";
 const COMMAND_ALIASES = new Set(["!elarumi", "!qol", "!menu"]);
 const SETTINGS_KEY = "elarumi_qol_settings_v1";
@@ -158,6 +158,9 @@ async function showPatchNotes(player, back = showMainMenu) {
     "0.2.0: inventory, player and world utilities.",
     "0.1.0: initial coordinates HUD and utility menu.",
     "",
+    "§7Official downloads only: github.com/ItsElarumi/elarumi-qol/releases",
+    "§7Verify SHA-256 and the build attestation before installing.",
+    "",
     "§7Thanks for using Elarumi QoL."
   ].join("\n");
   await showPage(player, "Patch Notes", notes, back);
@@ -166,7 +169,7 @@ async function showPatchNotes(player, back = showMainMenu) {
 async function showAbout(player) {
   await showPage(player, "About Elarumi QoL",
     "Elarumi Studio · Project ES-001\nVersion " + VERSION +
-    "\n\nA lightweight, vanilla-inspired Bedrock utility add-on.\n\nCommands: !elarumi, !qol, !menu\nSections: player, inventory, utilities, world, nearby, death, settings, about\n\nIndependent community project. Not affiliated with or endorsed by Mojang or Microsoft.",
+    "\n\nA lightweight, vanilla-inspired Bedrock utility add-on.\n\nCommands: !elarumi, !qol, !menu\nSections: player, inventory, utilities, world, nearby, death, settings, about\n\nOFFICIAL DOWNLOADS ONLY: https://github.com/ItsElarumi/elarumi-qol/releases\nVerify the SHA-256 checksum and GitHub build attestation before installing.\n\nIndependent community project. Not affiliated with or endorsed by Mojang or Microsoft.",
     showMainMenu);
 }
 async function showPlayerMenu(player) {
