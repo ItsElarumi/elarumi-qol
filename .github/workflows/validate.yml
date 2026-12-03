@@ -23,10 +23,10 @@ jobs:
         run: |
           mkdir -p dist
           cd behavior_pack
-          zip -r ../dist/Elarumi-QoL-0.6.0.mcpack manifest.json scripts
+          zip -r ../dist/Elarumi-QoL-0.6.1.mcpack manifest.json scripts
       - name: Upload Minecraft import package
         uses: actions/upload-artifact@v4
         with:
-          name: Elarumi-QoL-0.6.0
-          path: dist/Elarumi-QoL-0.6.0.mcpack
+          name: Elarumi-QoL-0.6.1
+          path: dist/Elarumi-QoL-0.6.1.mcpack
           if-no-files-found: error
