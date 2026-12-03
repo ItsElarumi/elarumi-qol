@@ -1,6 +1,6 @@
 # Elarumi QoL — ES-001
 
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Platform:** Minecraft Bedrock Edition  
 **Type:** Behavior pack with JavaScript Script API
 
@@ -8,9 +8,11 @@ Elarumi QoL is an independent, vanilla-inspired utility add-on for Minecraft Bed
 
 It is not affiliated with, endorsed by, or sponsored by Mojang or Microsoft.
 
-## Features in 0.3.0
+## Features in 0.4.0
 
-- Chat command `!elarumi` opens the main menu.
+- Chat commands `!elarumi`, `!qol` and `!menu` open the main menu.
+- Direct section commands: `!elarumi player`, `inventory`, `utilities`, `world`, `nearby`, `settings` and `about`.
+- `!elarumi help` lists the available commands.
 - Player information: name, dimension, coordinates, online player count and rotation.
 - Inventory overview: occupied slots, item-type count and largest item totals.
 - Player utilities: show coordinates in chat, open inventory overview and find nearby players.
@@ -30,10 +32,26 @@ The add-on declares `@minecraft/server` and `@minecraft/server-ui` dependencies 
 
 ## Install
 
-1. Open `Elarumi-QoL-0.3.0.mcpack` and let Minecraft import it.
+1. Open `Elarumi-QoL-0.4.0.mcpack` and let Minecraft import it.
 2. Create a new test world (Creative is recommended).
 3. Open **Behavior Packs → My Packs** and activate **Elarumi QoL**.
-4. Enter the world and type `!elarumi` in chat.
+4. Enter the world and type `!elarumi`, `!qol` or `!menu` in chat.
+
+## Commands
+
+Enter these in the in-game chat (these are custom `!` chat commands, not `/` slash commands):
+
+| Command | Action |
+|---|---|
+| `!elarumi`, `!qol`, `!menu` | Open the main menu |
+| `!elarumi help` | Show command help |
+| `!elarumi player` | Open player information |
+| `!elarumi inventory` | Open inventory overview |
+| `!elarumi utilities` | Open player utilities |
+| `!elarumi world` | Open world information |
+| `!elarumi nearby` | Find nearby players |
+| `!elarumi settings` | Open settings |
+| `!elarumi about` | Open project information |
 
 ## Test checklist
 
