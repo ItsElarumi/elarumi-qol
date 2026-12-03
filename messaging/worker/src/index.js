@@ -144,14 +144,16 @@ async function finishLogin(request, env, url) {
   const days = Math.min(30, Math.max(1, Number(env.SESSION_DAYS || 7)));
   await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)")
     .bind(await sha256(session), user.id, now + days * 86400, now).run();
-  return new Response(null, {
-    status: 302,
-    headers: {
-      location: env.APP_ORIGIN.replace(/\/$/, "/"),
-      "set-cookie": [setCookie("elarumi_session", session, days * 86400), clearCookie("elarumi_oauth_state")],
-      "cache-control": "no-store"
-    }
+  const headers = new Headers({
+    location: env.APP_ORIGIN.replace(/\/$/, "/"),
+    "cache-control": "no-store",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY"
   });
+  headers.append("set-cookie", setCookie("elarumi_session", session, days * 86400));
+  headers.append("set-cookie", clearCookie("elarumi_oauth_state"));
+  return new Response(null, { status: 302, headers });
 }
 async function api(request, env, url) {
   requireOrigin(request, env);
