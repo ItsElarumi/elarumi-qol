@@ -8,11 +8,9 @@ database_name = "elarumi-messaging"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [vars]
-MICROSOFT_TENANT = "consumers"
 APP_ORIGIN = "https://YOUR-MESSAGING-DOMAIN.example"
 SESSION_DAYS = "7"
 
 # Set secrets with:
 # npx wrangler secret put MICROSOFT_CLIENT_ID
 # npx wrangler secret put MICROSOFT_CLIENT_SECRET
-# npx wrangler secret put SESSION_SIGNING_SECRET
