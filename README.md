@@ -30,6 +30,12 @@ Do not install repackaged files or downloads from unofficial mirrors. Each CI bu
 
 **Third parties:** Minecraft/Microsoft process platform data under their own policies. GitHub hosts the repository and runs CI. ClamAV scans files on the GitHub-hosted runner. If configured, VirusTotal receives a SHA-256 hash for a report lookup. Full .mcpack submission to VirusTotal is a separate manual opt-in only; submitted samples may be shared with VirusTotal security partners. See [PRIVACY.md](PRIVACY.md) for the complete breakdown.
 
+## Elarumi Messaging (development preview)
+
+A separate web companion is being built under [messaging/](messaging/). It is not live and is not included in the current 0.6.2 add-on. The planned web service uses Microsoft sign-in, a Cloudflare Worker and D1, direct messages, blocks, reports, and account/conversation deletion.
+
+**Important:** Microsoft sign-in verifies a Microsoft account, not ownership of a self-entered Minecraft gamertag. Gamertags remain labelled self-reported. Dedicated-server messaging is a later phase and will stay disabled until a trusted Minecraft identity-binding method is available. See [messaging setup and limitations](messaging/README.md) and the [privacy policy](PRIVACY.md).
+
 ## What's new in 0.6.2
 
 - Added official-download warnings and a security verification notice.
