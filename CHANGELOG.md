@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+- Added an in-game Patch Notes tab to the main menu.
+- Added `!elarumi updates`, `!elarumi patchnotes` and `!elarumi changelog` shortcuts.
+
+
 ## 0.6.0
 
 - Added cardinal compass direction to the player dashboard.
