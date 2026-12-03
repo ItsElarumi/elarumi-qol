@@ -22,6 +22,7 @@ Do not install repackaged files or downloads from unofficial mirrors. Each CI bu
 - [Privacy Policy](PRIVACY.md) — what the add-on reads locally, what it does not collect, retention, and third-party data flows.
 - [Terms of Service](TERMS.md) — permitted use, downloads, disclaimers and limitations.
 - [Security Policy](SECURITY.md) — how to report vulnerabilities privately.
+- [Trust and verification roadmap](TRUST-AND-VERIFICATION.md) — realistic Microsoft/Minecraft publishing and verification routes.
 - [Licence notice](LICENSE-NOTICE.txt).
 
 **Data collection summary:** Elarumi QoL has no Elarumi account system, analytics, advertising, telemetry, remote database, or Elarumi-operated server. Player names, coordinates, direction, nearby-player information and inventory summaries are read locally for in-game features. Last-death coordinates and preferences are saved in Minecraft world/player dynamic properties. The add-on does not send this gameplay data to Elarumi.
