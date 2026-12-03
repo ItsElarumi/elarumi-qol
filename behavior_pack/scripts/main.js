@@ -1,13 +1,13 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 const COMMAND = "!elarumi";
 const COMMAND_ALIASES = new Set(["!elarumi", "!qol", "!menu"]);
 const SETTINGS_KEY = "elarumi_qol_settings_v1";
 const DEATH_KEY = "elarumi_qol_last_death_v1";
 const PREFIX = "§8[§aElarumi QoL§8]§r ";
-const DEFAULTS = Object.freeze({ coordinatesHud: true, joinMessage: true, showDimensionInHud: true, showInventorySummary: true });
+const DEFAULTS = Object.freeze({ coordinatesHud: true, joinMessage: true, showDimensionInHud: true, showInventorySummary: true, showCompassInHud: true });
 
 function getSettings() {
   try {
@@ -18,7 +18,8 @@ function getSettings() {
       coordinatesHud: p.coordinatesHud !== false,
       joinMessage: p.joinMessage !== false,
       showDimensionInHud: p.showDimensionInHud !== false,
-      showInventorySummary: p.showInventorySummary !== false
+      showInventorySummary: p.showInventorySummary !== false,
+      showCompassInHud: p.showCompassInHud !== false
     };
   } catch { return { ...DEFAULTS }; }
 }
@@ -34,6 +35,11 @@ function dimensionName(player) { return String(player.dimension.id).replace("min
 function positionText(player) {
   const p = player.location;
   return Math.floor(p.x) + ", " + Math.floor(p.y) + ", " + Math.floor(p.z);
+}
+function compassDirection(player) {
+  const yaw = ((player.getRotation().y % 360) + 360) % 360;
+  const directions = ["S", "SW", "W", "NW", "N", "NE", "E", "SE"];
+  return directions[Math.round(yaw / 45) % 8];
 }
 function distanceBetween(a, b) {
   const x = a.x - b.x, y = a.y - b.y, z = a.z - b.z;
@@ -74,7 +80,7 @@ async function showPage(player, title, body, back) {
 async function showPlayerInfo(player) {
   await showPage(player, "Player Dashboard", [
     "Player: " + player.name, "Dimension: " + dimensionName(player),
-    "Coordinates: " + positionText(player), "Online players: " + world.getPlayers().length,
+    "Coordinates: " + positionText(player), "Facing: " + compassDirection(player), "Online players: " + world.getPlayers().length,
     "Rotation: " + Math.round(player.getRotation().x) + "° pitch, " + Math.round(player.getRotation().y) + "° yaw"
   ].join("\n"), showPlayerMenu);
 }
@@ -118,10 +124,11 @@ async function showSettings(player) {
       .toggle("Coordinates HUD", { defaultValue: c.coordinatesHud })
       .toggle("Welcome message", { defaultValue: c.joinMessage })
       .toggle("Show dimension in HUD", { defaultValue: c.showDimensionInHud })
-      .toggle("Show inventory summary option", { defaultValue: c.showInventorySummary }).show(player);
+      .toggle("Show inventory summary option", { defaultValue: c.showInventorySummary })
+      .toggle("Show compass direction in HUD", { defaultValue: c.showCompassInHud }).show(player);
     if (r.canceled || !r.formValues) return;
-    const [coordinatesHud, joinMessage, showDimensionInHud, showInventorySummary] = r.formValues;
-    saveSettings({ coordinatesHud, joinMessage, showDimensionInHud, showInventorySummary });
+    const [coordinatesHud, joinMessage, showDimensionInHud, showInventorySummary, showCompassInHud] = r.formValues;
+    saveSettings({ coordinatesHud, joinMessage, showDimensionInHud, showInventorySummary, showCompassInHud });
     tell(player, "Settings saved for this world.");
     await showMainMenu(player);
   } catch { tell(player, "Could not open settings. Close other forms and try again."); }
@@ -156,15 +163,16 @@ async function showUtilities(player) {
   try {
     const r = await new ActionFormData().title("Utilities")
       .body("Quick access to lightweight player tools.")
-      .button("Send current coordinates to chat").button("Last Death Coordinates")
-      .button("Nearby Players").button("Inventory Overview")
+      .button("Send current coordinates to chat").button("Show compass direction")
+      .button("Last Death Coordinates").button("Nearby Players").button("Inventory Overview")
       .button("Back to main menu").show(player);
     if (r.canceled) return;
     switch (r.selection) {
       case 0: tell(player, "XYZ: " + positionText(player) + " | Dimension: " + dimensionName(player)); break;
-      case 1: await showDeathCoordinates(player, showUtilities); break;
-      case 2: await showNearbyPlayers(player, showUtilities); break;
-      case 3:
+      case 1: tell(player, "Facing: " + compassDirection(player) + " (" + Math.round(player.getRotation().y) + "°)"); break;
+      case 2: await showDeathCoordinates(player, showUtilities); break;
+      case 3: await showNearbyPlayers(player, showUtilities); break;
+      case 4:
         if (getSettings().showInventorySummary) await showInventory(player, showUtilities);
         else tell(player, "Inventory overview is disabled in settings.");
         break;
@@ -199,6 +207,7 @@ system.runInterval(() => {
     try {
       const parts = ["§aXYZ §f" + positionText(player)];
       if (s.showDimensionInHud) parts.push("§8| §a" + dimensionName(player));
+      if (s.showCompassInHud) parts.push("§8| §b" + compassDirection(player));
       player.onScreenDisplay.setActionBar(parts.join(" "));
     } catch { /* player transitioning */ }
   }
@@ -222,7 +231,7 @@ world.afterEvents.playerSpawn.subscribe(event => {
 });
 
 function showCommandHelp(player) {
-  tell(player, "Commands: !elarumi, !qol or !menu opens the menu. Sections: player, inventory, utilities, world, nearby, death, settings, about. Use !elarumi help for this message.");
+  tell(player, "Commands: !elarumi, !qol or !menu opens the menu. Sections: player, inventory, utilities, world, nearby, death, compass, settings, about. Use !elarumi help for this message.");
 }
 function runMenuCommand(player, input) {
   const parts = input.trim().toLowerCase().split(/\s+/);
@@ -240,6 +249,7 @@ function runMenuCommand(player, input) {
     case "world": showWorldInfo(player); break;
     case "nearby": case "players": showNearbyPlayers(player, showPlayerMenu); break;
     case "death": case "lastdeath": showDeathCoordinates(player, showMainMenu); break;
+    case "compass": case "heading": tell(player, "Facing: " + compassDirection(player) + " (" + Math.round(player.getRotation().y) + "°)"); break;
     case "settings": case "config": showSettings(player); break;
     case "about": showAbout(player); break;
     default: tell(player, "Unknown option: " + sub + ". Type !elarumi help for available commands.");
