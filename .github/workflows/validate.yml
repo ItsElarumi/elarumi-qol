@@ -4,6 +4,12 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      submit_to_virustotal:
+        description: "Submit this main-branch package to VirusTotal after hash lookup and local scans"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,6 +27,52 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - name: Check JavaScript syntax
+        run: node --check behavior_pack/scripts/main.js
+      - name: Validate manifest and commands
+        run: python tools/validate_pack.py
+      - name: Build Minecraft import package
+        run: |
+          mkdir -p dist
+          cd behavior_pack
+          zip -r ../dist/Elarumi-QoL-0.6.2.mcpack manifest.json scripts OFFICIAL-SOURCES.txt
+      - name: Generate SHA-256 checksum
+        run: |
+          cd dist
+          sha256sum Elarumi-QoL-0.6.2.mcpack > Elarumi-QoL-0.6.2.mcpack.sha256
+          cut -d ' ' -f 1 Elarumi-QoL-0.6.2.mcpack.sha256 > Elarumi-QoL-0.6.2.sha256
+      - name: Check VirusTotal for an existing SHA-256 report
+        env:
+          VT_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VT_API_KEY}" ]; then
+            echo "::notice::VirusTotal hash lookup skipped: VIRUSTOTAL_API_KEY is not configured."
+            exit 0
+          fi
+          hash="$(cat dist/Elarumi-QoL-0.6.2.sha256)"
+          status="$(curl --silent --show-error --output dist/virustotal-lookup.json --write-out '%{http_code}' \
+            --header "x-apikey: ${VT_API_KEY}" \
+            "https://www.virustotal.com/api/v3/files/${hash}")"
+          case "${status}" in
+            200)
+              echo "VirusTotal already has a report for SHA-256 ${hash}."
+              echo "No file was uploaded."
+              ;;
+            404)
+              echo "No VirusTotal report exists for SHA-256 ${hash}."
+              echo "The package will only be submitted if the manual opt-in is enabled."
+              ;;
+            401|403)
+              echo "::error::VirusTotal rejected the API key (HTTP ${status}). Check the VIRUSTOTAL_API_KEY secret and account permissions."
+              exit 1
+              ;;
+            *)
+              echo "::error::VirusTotal hash lookup failed with HTTP ${status}."
+              cat dist/virustotal-lookup.json
+              exit 1
+              ;;
+          esac
       - name: Install ClamAV
         run: |
           sudo apt-get update
@@ -31,21 +83,37 @@ jobs:
           sudo freshclam
       - name: Scan source pack for malware
         run: clamscan --infected --recursive behavior_pack
-      - name: Check JavaScript syntax
-        run: node --check behavior_pack/scripts/main.js
-      - name: Validate manifest and commands
-        run: python tools/validate_pack.py
-      - name: Build Minecraft import package
-        run: |
-          mkdir -p dist
-          cd behavior_pack
-          zip -r ../dist/Elarumi-QoL-0.6.2.mcpack manifest.json scripts OFFICIAL-SOURCES.txt
       - name: Scan finished Minecraft package
         run: clamscan --infected dist/Elarumi-QoL-0.6.2.mcpack
-      - name: Generate SHA-256 checksum
+      - name: Submit public release package to VirusTotal (manual opt-in only)
+        if: github.event_name == 'workflow_dispatch' && inputs.submit_to_virustotal == true && github.ref == 'refs/heads/main'
+        env:
+          VT_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
         run: |
-          cd dist
-          sha256sum Elarumi-QoL-0.6.2.mcpack > Elarumi-QoL-0.6.2.mcpack.sha256
+          set -euo pipefail
+          if [ -z "${VT_API_KEY}" ]; then
+            echo "::error::Submission was approved, but VIRUSTOTAL_API_KEY is not configured."
+            exit 1
+          fi
+          hash="$(cat dist/Elarumi-QoL-0.6.2.sha256)"
+          status="$(curl --silent --show-error --output dist/virustotal-lookup-before-submit.json --write-out '%{http_code}' \
+            --header "x-apikey: ${VT_API_KEY}" \
+            "https://www.virustotal.com/api/v3/files/${hash}")"
+          if [ "${status}" = "200" ]; then
+            echo "A VirusTotal report already exists for SHA-256 ${hash}; not uploading the file again."
+            exit 0
+          fi
+          if [ "${status}" != "404" ]; then
+            echo "::error::Cannot safely determine whether this file already has a VirusTotal report (HTTP ${status}); refusing upload."
+            exit 1
+          fi
+          echo "Manual opt-in confirmed on main. Submitting the release package to VirusTotal."
+          curl --fail-with-body --silent --show-error \
+            --header "x-apikey: ${VT_API_KEY}" \
+            --form "file=@dist/Elarumi-QoL-0.6.2.mcpack" \
+            "https://www.virustotal.com/api/v3/files/" \
+            --output dist/virustotal-submission.json
+          echo "VirusTotal accepted the upload request. Analysis may take time to complete."
       - name: Attest build provenance
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/attest-build-provenance@v2
@@ -58,4 +126,5 @@ jobs:
           path: |
             dist/Elarumi-QoL-0.6.2.mcpack
             dist/Elarumi-QoL-0.6.2.mcpack.sha256
+            dist/Elarumi-QoL-0.6.2.sha256
           if-no-files-found: error
