@@ -209,6 +209,20 @@ async function api(request, env, url) {
       .bind(crypto.randomUUID(), user.id, recipient.id, body, now).run();
     return json({ ok: true }, 201);
   }
+  if (url.pathname === "/api/messages" && request.method === "DELETE") {
+    const otherHandle = url.searchParams.get("with") || "";
+    const other = await env.DB.prepare("SELECT id FROM users WHERE handle=? COLLATE NOCASE").bind(otherHandle).first();
+    if (!other) return json({ error: "User not found." }, 404);
+    await env.DB.prepare("DELETE FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)")
+      .bind(user.id, other.id, other.id, user.id).run();
+    return json({ ok: true });
+  }
+  if (url.pathname === "/api/account" && request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM users WHERE id=?").bind(user.id).run();
+    const headers = new Headers({ "cache-control": "no-store" });
+    headers.append("set-cookie", clearCookie("elarumi_session"));
+    return new Response(null, { status: 204, headers });
+  }
   if (url.pathname === "/api/blocks" && request.method === "POST") {
     const data = await request.json();
     const target = await env.DB.prepare("SELECT id FROM users WHERE handle=? COLLATE NOCASE").bind(String(data.handle || "")).first();
