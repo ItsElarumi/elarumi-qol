@@ -3,14 +3,14 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 /*
  * Elarumi QoL — ES-001
- * Version 0.2.0
+ * Version 0.3.0
  * Vanilla-inspired, read-only utility tools for Minecraft Bedrock.
  *
  * This add-on does not modify player inventories, teleport players,
  * alter time/weather, or change world settings.
  */
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const COMMAND = "!elarumi";
 const SETTINGS_KEY = "elarumi_qol_settings_v1";
 const PREFIX = "§8[§aElarumi QoL§8]§r ";
@@ -155,6 +155,7 @@ async function showUtilities(player) {
     .body("Lightweight information tools. These options do not modify your player.")
     .button("Show coordinates in chat")
     .button("Show inventory overview")
+    .button("Find nearby players (64 blocks)")
     .button("Back to main menu");
 
   try {
@@ -164,11 +165,55 @@ async function showUtilities(player) {
       tell(player, `XYZ: ${positionText(player)} | Dimension: ${dimensionName(player)}`);
     } else if (result.selection === 1) {
       await showInventory(player);
+    } else if (result.selection === 2) {
+      await showNearbyPlayers(player);
     } else {
       await showMainMenu(player);
     }
   } catch {
     tell(player, "Could not open player utilities.");
+  }
+}
+
+function distanceBetween(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  const dz = a.z - b.z;
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+async function showNearbyPlayers(player) {
+  const here = player.location;
+  const currentDimension = player.dimension.id;
+  const nearby = world.getPlayers()
+    .filter((other) => other.id !== player.id && other.dimension.id === currentDimension)
+    .map((other) => ({
+      name: other.name,
+      distance: distanceBetween(here, other.location),
+      position: positionText(other)
+    }))
+    .filter((other) => other.distance <= 64)
+    .sort((a, b) => a.distance - b.distance);
+
+  const body = nearby.length
+    ? nearby.map((other) =>
+        `${other.name} — ${Math.round(other.distance)} blocks away\nXYZ: ${other.position}`
+      ).join("\n\n")
+    : "No other players were found within 64 blocks in your current dimension.";
+
+  const form = new ActionFormData()
+    .title("Nearby Players")
+    .body(
+      `Showing players within 64 blocks in ${dimensionName(player)}.\n` +
+      "Distances are approximate straight-line distances.\n\n" + body
+    )
+    .button("Back to main menu");
+
+  try {
+    const result = await form.show(player);
+    if (!result.canceled) await showMainMenu(player);
+  } catch {
+    tell(player, "Could not open the nearby player list.");
   }
 }
 
@@ -248,6 +293,7 @@ async function showMainMenu(player) {
     .button("Inventory Overview")
     .button("Player Utilities")
     .button("World Information")
+    .button("Nearby Players")
     .button("Settings")
     .button("About Elarumi QoL");
 
@@ -263,8 +309,9 @@ async function showMainMenu(player) {
         break;
       case 2: await showUtilities(player); break;
       case 3: await showWorldInfo(player); break;
-      case 4: await showSettings(player); break;
-      case 5: await showAbout(player); break;
+      case 4: await showNearbyPlayers(player); break;
+      case 5: await showSettings(player); break;
+      case 6: await showAbout(player); break;
       default: break;
     }
   } catch {
