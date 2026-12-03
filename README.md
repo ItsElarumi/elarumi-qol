@@ -1,6 +1,6 @@
 # Elarumi QoL — ES-001
 
-**Version:** 0.6.1  
+**Version:** 0.6.2  
 **Platform:** Minecraft Bedrock Edition  
 **Type:** Behavior pack with JavaScript Script API
 
@@ -8,7 +8,20 @@ Elarumi QoL is an independent, vanilla-inspired Bedrock utility add-on with a re
 
 It is not affiliated with, endorsed by, or sponsored by Mojang or Microsoft.
 
-## What's new in 0.6.1
+## Official downloads and verification
+
+Only trust packages linked from the official GitHub Releases page:
+
+- Official releases: https://github.com/ItsElarumi/elarumi-qol/releases
+- Repository: https://github.com/ItsElarumi/elarumi-qol
+
+Do not install repackaged files or downloads from unofficial mirrors. Each CI build is scanned with ClamAV, receives a SHA-256 checksum, and is submitted for a GitHub build-provenance attestation. Verify the checksum and attestation before installation. A clean malware scan is not a guarantee that software is completely safe; SHA-256 verifies file integrity, while the attestation helps verify build origin.
+
+## What's new in 0.6.2
+
+- Added official-download warnings and a security verification notice.
+- CI scans the source pack and finished .mcpack with ClamAV.
+- CI generates a SHA-256 checksum and GitHub/Sigstore build-provenance attestation.
 
 - Added an in-game Patch Notes tab to the main menu.
 - Added `!elarumi updates`, `!elarumi patchnotes` and `!elarumi changelog` shortcuts.
@@ -41,7 +54,7 @@ The pack declares @minecraft/server and @minecraft/server-ui version 2.0.0, with
 
 ## Install
 
-1. Import Elarumi-QoL-0.6.1.mcpack into Minecraft.
+1. Download Elarumi-QoL-0.6.2.mcpack only from the official Releases page above. Verify its SHA-256 checksum and build attestation first, then import it into Minecraft.
 2. Create a new test world (Creative is recommended).
 3. Activate Elarumi QoL under Behavior Packs → My Packs.
 4. Enter the world and type !elarumi in chat.
@@ -67,7 +80,7 @@ These are custom ! chat commands, not slash commands.
 
 ## Automated checks and in-game checklist
 
-GitHub Actions checks JavaScript syntax, manifest version consistency, required pack files, parser safeguards and v0.6.1 feature markers. Automated checks do not replace in-game testing.
+GitHub Actions checks JavaScript syntax, manifest version consistency, required pack files, parser safeguards and v0.6.2 feature markers. It also scans source and package with ClamAV, creates a SHA-256 checksum and publishes a build-provenance attestation. Automated checks do not replace in-game testing.
 
 - [ ] Pack imports and activates.
 - [ ] Main menu and six sections navigate correctly.
