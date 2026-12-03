@@ -4,24 +4,44 @@
     "name": "Elarumi QoL",
     "description": "Vanilla-inspired player utilities, inventory insights and world information by Elarumi Studio.",
     "uuid": "c8a2a1a9-4e20-4b4e-9b6d-6a0f2d0a1c11",
-    "version": [0, 2, 0],
-    "min_engine_version": [1, 21, 80]
+    "version": [
+      0,
+      3,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      80
+    ]
   },
   "modules": [
     {
       "type": "script",
       "language": "javascript",
       "uuid": "2a3b7c91-3e4d-4f2a-8b1c-5d6e7f8091a2",
-      "version": [0, 2, 0],
+      "version": [
+        0,
+        3,
+        0
+      ],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
-    {"module_name": "@minecraft/server", "version": "2.0.0"},
-    {"module_name": "@minecraft/server-ui", "version": "2.0.0"}
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
   ],
   "metadata": {
-    "authors": ["Elarumi Studio"],
+    "authors": [
+      "Elarumi Studio"
+    ],
     "license": "UNLICENSED",
     "url": "https://github.com/ItsElarumi"
   }
