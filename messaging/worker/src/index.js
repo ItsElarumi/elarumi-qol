@@ -33,7 +33,9 @@ function clearCookie(name) {
   return name + "=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 }
 function originAllowed(request, env) {
-  return request.headers.get("origin") === env.APP_ORIGIN;
+  const configured = new URL(env.APP_ORIGIN).origin;
+  const supplied = request.headers.get("origin");
+  return new URL(request.url).origin === configured && (!supplied || supplied === configured);
 }
 function requireOrigin(request, env) {
   if (!originAllowed(request, env)) throw new Error("origin");
@@ -235,6 +237,7 @@ export default {
       }
       if (url.pathname === "/auth/callback" && request.method === "GET") return await finishLogin(request, env, url);
       if (url.pathname === "/auth/logout" && request.method === "POST") {
+        requireOrigin(request, env);
         const session = cookie(request, "elarumi_session");
         if (session) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256(session)).run();
         return new Response(null, { status: 204, headers: { "set-cookie": clearCookie("elarumi_session"), "cache-control": "no-store" } });
