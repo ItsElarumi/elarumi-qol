@@ -1,0 +1,8 @@
+Elarumi QoL — ES-001
+Copyright (c) 2026 Elarumi Studio.
+
+All rights reserved. No permission is granted to redistribute, modify, or commercially
+exploit this project without written permission from the project author.
+
+Minecraft is a trademark of Microsoft Corporation. This independent project is not
+affiliated with, endorsed by, or sponsored by Mojang or Microsoft.
