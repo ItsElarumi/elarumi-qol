@@ -1,0 +1,20 @@
+ELARUMI QOL — OFFICIAL DOWNLOAD AND SECURITY NOTICE
+Project: ES-001
+Official releases: https://github.com/ItsElarumi/elarumi-qol/releases
+Official repository: https://github.com/ItsElarumi/elarumi-qol
+
+ONLY DOWNLOAD OFFICIAL VERSIONS FROM THE RELEASES PAGE ABOVE.
+Do not install files from unofficial mirrors, reuploads, DMs, or third-party sites.
+
+Before installing:
+1. Compare the downloaded .mcpack SHA-256 value with the matching .sha256 file.
+2. Check the GitHub build-provenance attestation associated with that release.
+3. Review the published automated malware-scan result.
+
+SHA-256 detects file changes; it does not prove that a file is harmless.
+Build provenance helps verify where and how the package was built.
+Automated malware scanning cannot guarantee complete safety.
+No cryptographic system should be described as unbreakable.
+
+This is an independent community project and is not affiliated with,
+endorsed by, or sponsored by Mojang or Microsoft.
